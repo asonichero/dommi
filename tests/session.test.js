@@ -60,3 +60,11 @@ test('red ends it at once, whatever’s happening', () => {
     assert.equal(Session.stroke(X, 9e3).counted, false);
   }
 });
+
+test('several charges, in turn: a pause and your colour between each', () => {
+  const X = Session.create(plan({ warm: 0, strokes: 10, parts: [{ rules: ['checkin'], n: 4 }, { rules: ['bedtime'], n: 6 }] }), { impl: paddle(), ways: ['bare'], t: 0 });
+  Session.inPosition(X, 0);
+  const said = []; let t = 0;
+  for (let i = 0; i < 10; i++) { t += 2000; assert.equal(Session.part(X), i < 4 ? 0 : 1); const r = Session.stroke(X, t); said.push(r.said || ''); if (X.ask) Session.colour(X, 'green', null, t); }
+  assert.deepEqual(said, ['', '', '', 'part', '', '', '', 'colour', '', 'last']);
+});

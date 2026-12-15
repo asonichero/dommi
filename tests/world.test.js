@@ -248,3 +248,44 @@ test('going away for a while: nothing is caught, and you’re back when it ends'
   assert.equal(S.states.away, null);
   assert.ok(owedRules(S).includes('checkin:missed'));
 });
+
+test('several owed: answered in one sitting, a charge at a time, in the order they happened', () => {
+  const S = world(); World.advance(S, T(15, 12));
+  const D = World.decide(S, T(15, 12));
+  assert.deepEqual(D.charges.map(c => c.rule), ['checkin', 'focus', 'bedtime', 'checkin'].filter((r, i, a) => a.indexOf(r) === i));
+  assert.equal(D.ids.length, D.charges.reduce((a, c) => a + c.ids.length, 0), 'every breach is in a charge');
+  assert.ok(Math.abs(D.charges.reduce((a, c) => a + c.share, 0) - 1) < 0.01);
+  const P = D.plan.params, key = { spanking: 'strokes', lines: 'count', corner: 'minutes', focus: 'minutes' }[D.plan.kind];
+  if (key) {
+    assert.equal(P.parts.reduce((a, p) => a + p.n, 0), P[key], 'the parts add up to the whole');
+    assert.ok(P.parts.every(p => p.n >= 1));
+    assert.deepEqual(P.parts.flatMap(p => p.rules), D.charges.map(c => c.rule));
+  }
+});
+
+test('back-talk when you’re told is added to the same sitting, not left for another', () => {
+  const S = world(); World.advance(S, T(14, 12));
+  const D = World.decide(S, T(14, 12));
+  const before = D.sev;
+  World.respond(S, T(14, 12), 'attitude');
+  const E = S.due;
+  assert.ok(E && E !== D);
+  assert.ok(E.charges.some(c => c.rule === 'manners'));
+  assert.ok(E.sev > before);
+  assert.equal(World.owedAll(S).length, E.ids.length, 'nothing owed is left out of it');
+});
+
+test('back-talk adds to what you were told: the same, and no less of it', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const S = world({ seed }); World.advance(S, T(15, 12));
+    const D = World.decide(S, T(15, 12)), K = D.plan;
+    World.respond(S, T(15, 12), 'attitude');
+    const E = S.due && S.due.plan; if (!E) continue;
+    const amt = p => p.params.strokes || p.params.count || p.params.minutes || p.params.hours || 0;
+    assert.ok(E.weight >= K.weight - 1e-9, `seed ${seed}: not lighter`);
+    if (E.kind === K.kind) {
+      assert.ok(amt(E) >= amt(K), `seed ${seed}: no less of it`);
+      if (K.kind === 'spanking') { assert.equal(E.params.impl, K.params.impl); assert.equal(E.params.way, K.params.way); assert.ok(E.params.strength >= K.params.strength); }
+    }
+  }
+});

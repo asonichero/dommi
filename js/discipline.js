@@ -11,7 +11,7 @@
 // warm-up smack is 0.06 of a unit, so three runs of warm-up come to about a fifth of the edge.
 //
 //   Discipline.LABELS · DETAILS · WEIGHT · AGAIN · SEV · EDGE · RANGE · QUICK · RUN · weight(kind, o) · spanking({ add, peak }) · severity(b, rule, history)
-//   · combine(sevs) · fit(w, sev) · dose(plan, impl, ways) · pick(ctx) → plan · plans(ctx) (every candidate, scored)
+//   · combine(sevs) · shares(sevs) · split(total, shares, least) · fit(w, sev) · dose(plan, impl, ways) · pick(ctx) → plan · plans(ctx) (every candidate, scored)
 (function (root) {
 'use strict';
 const use = (name, file) => root[name] || require(file);
@@ -56,6 +56,21 @@ const SEV = { max: 3.3, rest: 1 / 3, restMax: 1.5 };
 function combine(sevs) {
   const s = sevs.slice().sort((a, b) => b - a);
   return s.length ? r3(Math.min(SEV.max, s[0] + Math.min(SEV.restMax, SEV.rest * s.slice(1).reduce((a, b) => a + b, 0)))) : 0;
+}
+// (several at once, answered in turn: how much in all is combine's; each one's share of it is in proportion to how serious it is)
+function shares(sevs) {
+  const tot = sevs.reduce((a, b) => a + Math.max(0, b), 0);
+  return tot > 0 ? sevs.map(x => Math.max(0, x) / tot) : sevs.map(() => 1 / (sevs.length || 1));
+}
+// (a whole number split by shares, at least `least` each where there's enough to go round, adding up to the whole)
+function split(total, sh, least) {
+  const n = sh.length; if (!n) return [];
+  const lo = Math.min(least == null ? 1 : least, Math.floor(total / n)), free = total - lo * n;
+  const raw = sh.map(s => s * free), out = raw.map(Math.floor);
+  let left = free - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let k = 0; left > 0; k++, left--) out[order[k % n][1]]++;
+  return out.map(x => x + lo);
 }
 // (Subbi's: within 0.7 either way is fair)
 function fit(w, sev) {
@@ -117,9 +132,17 @@ function plans(ctx) {
   return out.sort((a, b) => a.score - b.score);
 }
 // (the one that fits best, with where and how: a position and an area your Dom/me picks)
+// ctx.keep: what you'd already been told, when more is added to it (back-talk, when you're told). More of the same (the same implement and
+// way, and no less of it); if that can't hold more, a heavier kind your terms allow; if there's nothing heavier, the same as before
+const amount = c => c.params.strokes || c.params.count || c.params.minutes || c.params.hours || 0;
 function pick(ctx) {
-  const all = plans(ctx), c = all[0];
+  const all = plans(ctx), K = ctx.keep;
+  const same = c => c.kind === K.kind && amount(c) >= amount(K) && (c.kind !== 'spanking' ||
+    (c.params.impl === K.params.impl && c.params.way === K.params.way && c.params.strength >= K.params.strength));
+  const heavier = c => c.weight > K.weight + 1e-9;
+  const c = K ? all.find(x => same(x) && heavier(x)) || all.find(x => x.kind !== K.kind && heavier(x)) || all.find(same) || all[0] : all[0];
   if (!c) return null;
+  if (K && same(c) && c.kind === 'spanking') { Object.assign(c.params, { position: K.params.position, area: K.params.area, bare: K.params.bare }); return c; }
   if (c.kind === 'spanking') {
     const r = ctx.rng, P = c.params;
     P.position = r ? r.pick(P.positions) : P.positions[0];
@@ -130,7 +153,7 @@ function pick(ctx) {
   return c;
 }
 
-const api = { LABELS, DETAILS, WEIGHT, AGAIN, SEV, EDGE, QUICK, RUN, RANGE, weight, spanking, severity, combine, fit, dose, plans, pick };
+const api = { LABELS, DETAILS, WEIGHT, AGAIN, SEV, EDGE, QUICK, RUN, RANGE, weight, spanking, severity, combine, shares, split, fit, dose, plans, pick };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Discipline = api;
 })(typeof window !== 'undefined' ? window : globalThis);

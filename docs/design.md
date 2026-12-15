@@ -76,6 +76,8 @@ Subbi's *Together, for a while*, with your Dom/me in the sub's place. They set a
 Subbi's `js/discipline.js`, unchanged:
 - **How serious a breach is.** The rule's own weight; +0.6 on purpose; +0.2 for each time it's been broken in the last week, up to +0.6; broken again within a day of being dealt with for it, at least a step (0.5) past what it was dealt with. Owning up lowers it, as above.
 - **Several at once.** The most serious, and a third of each of the others, capped at 3.3.
+
+**Answered together, in turn.** Everything owed is answered in one sitting, not separately: a charge at a time, in the order they happened. Each charge (a rule, and how many times) is named and given its share of the whole, in proportion to how serious it is: "First eight for your check-in, then fourteen for bedtime." Lines are written for each in turn; the corner and a focus block say when one's done and the next begins; in a spanking there's a pause and your colour between each. Back-talk when you're told is added to the same sitting, never left for another day: more of the same consequence (the same implement, and no less of it), or, if that can't hold more, a heavier kind your terms allow. Never past your range.
 - **What a consequence weighs.** A warning 0.5, lines 1.0, corner time 1.3, an early night 1.6, privileges lost 2.0, and a spanking 1.6, plus what the implement adds, plus how far it takes you.
 - **Whether it fits.** Within 0.7 either way is fair.
 
@@ -202,6 +204,10 @@ After every consequence but a warning: water, cream if there are marks, and your
 
 Subbi's sub can end the arrangement. Your Dom/me never does that to you. Instead, repeated misses, yellows or reds, or a list that keeps growing, bring them out of character for a serious talk: what's going on, whether the bar's too high, whether to pause. Put right, it goes on lighter.
 
+## Starting again
+
+Start again, from the menu, is saying goodbye, and your Dom/me says it that way: everything you've built goes with it. They ask if you'd rather start from scratch with them. If so, it's new terms with the same Dom/me. If not, they thank you for trusting them and wish you well, and you make someone new, from the creator. Either way, nothing is kept.
+
 ## Notifications
 
 A web app can't alert you while it's closed on its own (Subbi's play notes say so), so Dommi's pages come through a small relay, by web push.
@@ -240,9 +246,9 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 - Setup: the 18+ gate; the creator (woman or man, pronouns, a suggested or chosen name, their look and style, what you call each other); the terms: your rules, what they may give you, and, opted into, bare or over underwear, your range, the later gates, the implements run-through and your positions; the traffic lights.
 - Home: your Dom/me and what they have to say, what's waiting for you, today's rules, and check in, focus, tell them, goodnight. Red and green from the top bar.
 - Caught as time passes, with the app open or not. Owning up, any time or at bedtime. Ill, drinking, away, red: each does what the ground rules say.
-- Being told, with yes, attitude, refusing or red. Lines, the corner, an extra focus block, an early night, and an instructed spanking: readiness, the warm-up, the count, your colour, yellow and what puts it right, red.
+- Being told, with yes, attitude (added to the same sitting), refusing or red. Everything owed answered together, a charge at a time. Lines, the corner, an extra focus block, an early night, and an instructed spanking: readiness, the warm-up, the count, your colour, yellow and what puts it right, red.
 - Calibration, each way agreed. Marks and cream. Aftercare that learns what helps, and "was that fair?" that learns the scale.
-- The serious talk; trust gates raised with your yes.
+- The serious talk; trust gates raised with your yes. Starting again as a goodbye: from scratch with them, or someone new.
 - Your rules, terms, implements and positions from the menu. Backup and restore. Works offline, and installs to the home screen.
 
 **Next:**

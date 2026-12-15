@@ -236,18 +236,45 @@ function decide(S, now, o) {
   const earlyBedOk = !!bedR && now < Rules.deadline(bedR, day) - 2.5 * HOUR && !rec(S, day).earlyBed;
   const last = S.memory.log.slice().reverse().find(e => e.type === 'answered');
   let plan = real.length ? Discipline.pick({ severity: sev, rng: r, terms: S.terms, impls: S.impls, positions: S.positions, style: S.dom.style,
-    canImpact: !impactOk(S, now) && !(o && o.noImpact), tierOk: tierOk(S), edge: edge(S), earlyBedOk, last: last && last.d.kind, today: day }) : null;
+    canImpact: !impactOk(S, now) && !(o && o.noImpact), tierOk: tierOk(S), edge: edge(S), earlyBedOk, last: last && last.d.kind, today: day, keep: o && o.keep }) : null;
   done();
   // (nothing else in your terms fits, and a spanking can't be given today: it keeps till it can)
   if (!plan && real.length && S.terms.allow.spanking && (impactOk(S, now) || (o && o.noImpact))) return null;
   if (!plan) plan = { kind: 'warning', params: {}, weight: Discipline.WEIGHT.warning, fit: Discipline.fit(Discipline.WEIGHT.warning, sev || 0.5) };
-  S.due = { id: ++S.seq, t: now, day, ids: bs.map(b => b.id), warnIds: warn.map(b => b.id), sev: r3(sev), plan, step: 'told', left: null };
+  const cs = charges(S, real.length ? real : warn);
+  if (PART[plan.kind]) plan.params.parts = parts(plan.params[PART[plan.kind]], cs);
+  S.due = { id: ++S.seq, t: now, day, ids: bs.map(b => b.id), warnIds: warn.map(b => b.id), sev: r3(sev), plan, charges: cs, step: 'told', left: null };
   return S.due;
+}
+// (everything owed is answered in one sitting, a charge at a time, in the order they happened: each charge (a rule, and how many times it
+// was broken) is named and given its share, in proportion to how serious it is. How much there is in all is still Subbi's several at once)
+const PART = { spanking: 'strokes', lines: 'count', corner: 'minutes', focus: 'minutes' };
+function charges(S, bs) {
+  const sh = Discipline.shares(bs.map(b => sevOf(S, b))), by = new Map();
+  bs.forEach((b, i) => {
+    const c = by.get(b.rule) || { rule: b.rule, ids: [], share: 0, t: b.t };
+    c.ids.push(b.id); c.share += sh[i]; c.t = Math.min(c.t, b.t); by.set(b.rule, c);
+  });
+  return [...by.values()].sort((a, b) => a.t - b.t || a.ids[0] - b.ids[0]).map(c => Object.assign(c, { share: r3(c.share) }));
+}
+// (the strokes, lines or minutes, shared out: a charge too small for one of its own is taken with the next)
+function parts(total, cs) {
+  const ns = Discipline.split(total, cs.map(c => c.share), 1), out = [];
+  let carry = [];
+  cs.forEach((c, i) => { if (ns[i] > 0) { out.push({ rules: carry.concat(c.rule), n: ns[i] }); carry = []; } else carry.push(c.rule); });
+  if (carry.length) { if (out.length) out[out.length - 1].rules.push(...carry); else out.push({ rules: carry, n: total }); }
+  return out;
 }
 // (your answer when you're told: yes; attitude, which is back-talk and on the list for next time; or you won't, which is refusing)
 function respond(S, now, how) {
   if (!S.due) return null;
-  if (how === 'attitude') return breach(S, now, 'manners', 'attitude');
+  // (back-talk when you're told is answered in the same sitting: it's added to what you were told, the same kind and no less of it, or
+  // something heavier if that can't hold more. If that's a spanking that can't be given now, it all keeps)
+  if (how === 'attitude') {
+    const b = breach(S, now, 'manners', 'attitude');
+    if (S.due.step === 'told' && b.status === 'owed') { const keep = S.due.plan; S.due = null; decide(S, now, { keep }); }
+    return b;
+  }
   if (how === 'refuse') { const b = breach(S, now, 'consequence', 'refused'); closeDue(S, now, 'refused'); return b; }
   S.due.step = 'giving';
   if (S.due.plan.kind === 'earlyBed') rec(S, S.due.day).earlyBed = S.due.plan.params.hours * 60;

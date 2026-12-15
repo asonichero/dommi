@@ -27,7 +27,7 @@ const OWN = { checkin: 'I didn’t really check in on time', focus: 'I didn’t 
 const phrase = id => PHRASE[id] || id;
 const implThe = I => (I.kind === 'hand' ? 'your hand' : I.nickname ? I.nickname : 'the ' + Impl.name(I));
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const save = () => { try { store.save(S); } catch (e) { toast('Couldn’t save: ' + e.message); } };
+const save = () => { if (!S) return; try { store.save(S); } catch (e) { toast('Couldn’t save: ' + e.message); } };
 const sound = n => { try { Sound.play(n); } catch (e) { /* no sound */ } };
 
 // (a flow: one thing at a time, then home)
@@ -212,26 +212,32 @@ async function redFlow() { World.red(S, now()); save(); await tell('redPause', {
 async function greenFlow() { World.green(S, now()); save(); await tell('greenBack', {}, 'soft'); }
 
 // ── Answering for it ──
-function chargeList(D) {
-  const n = {};
-  for (const id of D.ids) { const b = S.breaches.find(x => x.id === id); if (b) n[b.rule] = (n[b.rule] || 0) + 1; }
-  return Lines.list(Object.entries(n).map(([r, k]) => phrase(r) + (k === 2 ? ' (twice)' : k > 2 ? ` (${k} times)` : '')));
+// (what you're answering for: each charge, and how many times)
+const times = k => (k === 2 ? ' (twice)' : k > 2 ? ` (${k} times)` : '');
+function chargeList(D, warn) {
+  const ids = warn ? D.warnIds : D.ids.filter(id => !D.warnIds.includes(id) || !(D.charges || []).length || D.plan.kind === 'warning'), n = new Map();
+  for (const id of ids) { const b = S.breaches.find(x => x.id === id); if (b) n.set(b.rule, (n.get(b.rule) || 0) + 1); }
+  return Lines.list([...n].map(([r, k]) => phrase(r) + times(k)));
 }
+// (several charges are answered in turn, in one sitting: each part, and what it's for)
+const partsOf = D => D.plan.params.parts || [{ rules: [(D.charges && D.charges[0] && D.charges[0].rule) || 'consequence'], n: D.plan.params.strokes || D.plan.params.count || D.plan.params.minutes || 0 }];
+const partName = p => Lines.list(p.rules.map(phrase));
+const lineFor = p => Rules.line(Rules.byId(p.rules[0], S.rules));
+// (which part a count, or a number of minutes, is in)
+function partAt(parts, x) { let c = 0; for (let i = 0; i < parts.length; i++) { c += parts[i].n; if (x < c) return i; } return parts.length - 1; }
+const partStart = (parts, i) => parts.slice(0, i).reduce((a, p) => a + p.n, 0);
+const inTurn = (parts, unit) => (parts.length > 1 ? 'First ' + parts.map(p => `${p.n}${unit ? ' ' + unit : ''} for ${partName(p)}`).join(', then ') + '.' : '');
 function tellOf(D) {
-  const P = D.plan.params, k = D.plan.kind;
-  if (k === 'lines') return say('tell_lines', { n: P.count, line: lineOf(D) });
-  if (k === 'corner') return say('tell_corner', { min: P.minutes });
-  if (k === 'focus') return say('tell_focus', { min: P.minutes });
+  const P = D.plan.params, k = D.plan.kind, parts = partsOf(D);
+  if (k === 'lines') return parts.length > 1 ? pn(`Lines. ${parts.map((p, i) => `${i ? 'Then ' : ''}${p.n} of “${lineFor(p)}”`).join(' ')} Every one exactly right.`) : say('tell_lines', { n: P.count, line: lineFor(parts[0]) });
+  if (k === 'corner') return say('tell_corner', { min: P.minutes }) + (parts.length > 1 ? ' ' + inTurn(parts, 'minutes') : '');
+  if (k === 'focus') return say('tell_focus', { min: P.minutes }) + (parts.length > 1 ? ' ' + inTurn(parts, 'minutes') : '');
   if (k === 'earlyBed') return say('tell_earlyBed', { time: Clock.addMinutes(bedRule().params.time, -P.hours * 60) });
   if (k === 'spanking') {
     const I = S.impls.find(x => x.id === P.impl);
-    return pn(`A spanking. ${cap(implThe(I))}, ${P.bare ? 'bare' : 'over your underwear'}: ${P.strokes} strokes, ${Impl.STRENGTHS[P.strength].label.toLowerCase()}, after a warm-up with your hand. I’ll talk you through it.`);
+    return pn(`A spanking. ${cap(implThe(I))}, ${P.bare ? 'bare' : 'over your underwear'}: ${P.strokes} strokes, ${Impl.STRENGTHS[P.strength].label.toLowerCase()}, after a warm-up with your hand. ${inTurn(parts)}${parts.length > 1 ? ' ' : ''}I’ll talk you through it.`);
   }
   return say('tell_warning');
-}
-function lineOf(D) {
-  const b = S.breaches.find(x => D.ids.includes(x.id) && !D.warnIds.includes(x.id)) || S.breaches.find(x => x.id === D.ids[0]);
-  return Rules.line(Rules.byId(b ? b.rule : 'consequence', S.rules));
 }
 async function answerFlow() {
   let D = S.due;
@@ -250,9 +256,15 @@ async function answerFlow() {
 }
 async function toldFlow(D) {
   await Talk.say(S.dom, say('charges', { list: chargeList(D) }), 'neutral');
+  if (D.warnIds.length && D.plan.kind !== 'warning') await tellText(`And ${chargeList(D, true)}: that’s waited long enough. A warning for it.`, 'calm');
   for (;;) {
     const a = await ask(tellOf(D), [{ label: `Yes, ${S.dom.title}.`, value: 'yes', cls: 'go' }, { label: 'Whatever.', value: 'attitude' }, { label: 'I won’t.', value: 'refuse' }, { label: 'Red', value: 'red', cls: 'red' }], 'neutral');
-    if (a === 'attitude') { World.respond(S, now(), 'attitude'); save(); await tell('attitude', {}, 'smug'); continue; }
+    if (a === 'attitude') {
+      World.respond(S, now(), 'attitude'); save(); await tell('attitude', {}, 'smug');
+      D = S.due;
+      if (!D) { await tellText('And that can’t be given today. It all keeps till it can.', 'neutral'); return false; }
+      continue;
+    }
     if (a === 'refuse') { World.respond(S, now(), 'refuse'); save(); await tell('refused', {}, 'neutral'); return false; }
     if (a === 'red') { World.redStop(S, now(), null); save(); await tell('red', {}, 'tender'); await aftercareFlow(); return false; }
     World.respond(S, now(), 'yes'); save();
@@ -306,7 +318,8 @@ async function aftercareFlow() {
   const D = S.due; if (!D || D.step !== 'aftercare') return D && D.step === 'fair' ? fairFlow() : null;
   sound('care');
   const used = World.approach(S);
-  if (used === 'why') await tell('after_why', { why: Rules.why(Rules.byId(S.breaches.find(b => b.id === D.ids[0]) ? S.breaches.find(b => b.id === D.ids[0]).rule : 'consequence', S.rules)) }, 'soft');
+  const main = (D.charges || []).slice().sort((a, b) => b.share - a.share)[0], mainRule = main ? main.rule : ((S.breaches.find(b => b.id === D.ids[0]) || {}).rule || 'consequence');
+  if (used === 'why') await tell('after_why', { why: Rules.why(Rules.byId(mainRule, S.rules)) }, 'soft');
   else if (used === 'ask') {
     const f = await ask(say('after_ask'), [{ label: 'I’m all right', value: 'ok' }, { label: 'A bit shaken', value: 'shaken' }, { label: 'Not good', value: 'bad' }], 'tender');
     await tellText(f === 'ok' ? 'Good. I’m glad.' : 'Come here. It’s over, and you did well. Take your time.', 'tender');
@@ -362,11 +375,14 @@ function focusScreen(fresh) {
     h('p', { class: 'lab' }, 'Leave the app for more than ten seconds and it ends there.'),
     h('button', { class: 'btn wide', onclick: () => run(async () => { const a = await ask('Stop now? Only a whole block counts.', [{ label: 'Keep going', value: false, cls: 'go' }, { label: 'Stop', value: true }], 'neutral'); if (a) await endFocus(now()); else focusScreen(); }) }, 'Stop early')],
   { line: say('focusStart', { min: F.minutes }), expr: 'neutral' });
+  const parts = F.why === 'consequence' && S.due && S.due.plan.kind === 'focus' ? partsOf(S.due) : null;
+  let shown = null;
   const draw = () => {
     const t = now(), end = F.start + F.minutes * MIN;
     if (document.visibilityState === 'visible') F.seen = t;
     if (t >= end) { stopTimer(); return run(() => endFocus(end)); }
     big.textContent = mmss(end - t); bar.style.width = (100 * (t - F.start) / (F.minutes * MIN)) + '%';
+    if (parts) { const m = (t - F.start) / MIN; V.line.textContent = turnLine(parts, m, shown, 'minutes') || V.line.textContent; shown = partAt(parts, m); }
   };
   stopTimer(); timer = setInterval(() => { draw(); if (Math.floor(now() / 1000) % 10 === 0) save(); }, 1000); draw();
   void V; void fresh;
@@ -380,24 +396,43 @@ async function endFocus(at) {
   else await tell('focusLeft', { done: Math.floor(out.done), min: out.minutes }, 'neutral');
 }
 
+// (moving on from one charge to the next, as the minutes go: what they say, or nothing)
+function turnLine(parts, x, shown, unit) {
+  if (parts.length < 2) return null;
+  const i = partAt(parts, x);
+  if (i === shown) return null;
+  const left = Math.round(partStart(parts, i + 1) - Math.max(x, partStart(parts, i)));
+  if (shown == null) return pn(`This is for ${partName(parts[i])}, ${left} ${unit}.`);
+  return pn(`That’s ${partName(parts[shown])} done. Now ${left} ${unit} for ${partName(parts[i])}.`);
+}
+
 // ── Lines ──
 const norm = s => String(s).toLowerCase().replace(/[‘’`]/g, '\'').replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 function linesScreen() {
-  const D = S.due, n = D.plan.params.count, target = lineOf(D);
+  const D = S.due, n = D.plan.params.count, parts = partsOf(D), multi = parts.length > 1;
+  const target = () => lineFor(parts[partAt(parts, D.linesDone)]);
   screen = 'lines'; D.linesDone = D.linesDone || 0;
-  const count = h('div', { class: 'lab' }), done = h('div', { class: 'done' }), err = h('div', { class: 'err' });
+  const count = h('div', { class: 'lab' }), done = h('div', { class: 'done' }), err = h('div', { class: 'err' }), tgt = h('div', { class: 'target' });
   const input = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'sentences', spellcheck: false, placeholder: 'Type the line', onpaste: e => e.preventDefault(), ondrop: e => e.preventDefault(),
     onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } } });
-  const box = h('div', { class: 'card2 panel linesbox' }, h('div', { class: 'target' }, target), input, err, h('div', { class: 'row end', style: { marginTop: 'calc(var(--u) * 4)' } }, h('button', { class: 'btn go', onclick: () => submit() }, 'Next')), done);
-  const draw = () => { count.textContent = `${D.linesDone} of ${n}`; done.replaceChildren(...Array.from({ length: D.linesDone }, (x, i) => h('div', {}, `${i + 1}. ${target}`)).reverse()); };
+  const box = h('div', { class: 'card2 panel linesbox' }, tgt, input, err, h('div', { class: 'row end', style: { marginTop: 'calc(var(--u) * 4)' } }, h('button', { class: 'btn go', onclick: () => submit() }, 'Next')), done);
+  const draw = () => {
+    const i = partAt(parts, D.linesDone), p = parts[i];
+    tgt.textContent = target();
+    count.textContent = multi ? `${Math.min(p.n, D.linesDone - partStart(parts, i))} of ${p.n}, for ${partName(p)}` : `${D.linesDone} of ${n}`;
+    done.replaceChildren(...Array.from({ length: D.linesDone }, (x, k) => h('div', {}, `${k + 1}. ${lineFor(parts[partAt(parts, k)])}`)).reverse());
+  };
   function submit() {
     if (!input.value.trim()) return;
-    if (norm(input.value) !== norm(target)) { err.textContent = 'Not quite. Again, exactly.'; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); return; }
+    const was = partAt(parts, D.linesDone);
+    if (norm(input.value) !== norm(target())) { err.textContent = 'Not quite. Again, exactly.'; box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); return; }
     err.textContent = ''; input.value = ''; D.linesDone++; save(); sound('tap'); draw();
+    const now_ = partAt(parts, D.linesDone);
+    if (D.linesDone < n && now_ !== was) V.line.textContent = pn(`That’s ${partName(parts[was])} done. Now ${parts[now_].n} for ${partName(parts[now_])}.`);
     if (D.linesDone >= n) run(async () => { screen = 'home'; World.given(S, now(), { ended: 'done' }); save(); home(); await tellText('That’s all of them. Good.', 'soft'); await aftercareFlow(); });
     else input.focus();
   }
-  doing('Lines', [count, box, h('div', { class: 'spacer' }), h('button', { class: 'btn quiet', onclick: () => { screen = 'home'; home(); } }, 'Finish later')], { line: say('tell_lines', { n, line: target }), expr: 'neutral' });
+  const V = doing('Lines', [count, box, h('div', { class: 'spacer' }), h('button', { class: 'btn quiet', onclick: () => { screen = 'home'; home(); } }, 'Finish later')], { line: tellOf(D), expr: 'neutral' });
   draw(); setTimeout(() => input.focus(), 50);
 }
 
@@ -408,6 +443,8 @@ function cornerScreen() {
   const big = h('div', { class: 'clock' }, mmss(total * MIN)), bar = h('i'), go = h('button', { class: 'btn go big wide' }, 'I’m in the corner');
   const V = doing('Corner time', [h('div', { class: 'spacer' }), big, h('div', { class: 'meter' }, bar), h('div', { class: 'spacer' }),
     h('p', { class: 'lab' }, 'Leave the app for more than ten seconds and what’s left is owed later.'), go], { line: say('tell_corner', { min: Math.ceil(total) }), expr: 'neutral' });
+  const parts = partsOf(D), before = D.plan.params.minutes - total;
+  let shown = null;
   go.onclick = () => {
     D.cornerAt = now(); save(); wake(true); go.remove(); V.line.textContent = pn('Face the wall. I’ll tell you when.');
     const draw = () => {
@@ -415,6 +452,7 @@ function cornerScreen() {
       if (document.visibilityState === 'visible') D.cornerSeen = t;
       if (el >= total * MIN) { stopTimer(); return run(() => cornerDone(total)); }
       big.textContent = mmss(total * MIN - el); bar.style.width = (100 * el / (total * MIN)) + '%';
+      V.line.textContent = turnLine(parts, before + el / MIN, shown, 'minutes') || V.line.textContent; shown = partAt(parts, before + el / MIN);
     };
     stopTimer(); timer = setInterval(draw, 1000); draw();
   };
@@ -447,7 +485,7 @@ function sessionScreen() {
   const setLine = (text, expr) => { V.line.textContent = text; portrait(V.cv, S.dom, expr || 'neutral'); };
   let runT = null, tick = null;
   const colourAsk = () => {
-    setLine(say('colour'), 'calm');
+    setLine((X.partDone ? X.partDone + ' ' : '') + say('colour'), 'calm'); X.partDone = null;
     stage.replaceChildren(h('div', { class: 'spacer' }), h('div', { class: 'row stretch' },
       h('button', { class: 'btn good big', onclick: () => { Session.colour(X, 'green', null, now()); setLine(say('green'), 'soft'); draw(true); } }, 'Green'),
       h('button', { class: 'btn amber big', onclick: yellowAsk } , 'Yellow'),
@@ -483,9 +521,15 @@ function sessionScreen() {
       };
       return stage.replaceChildren(lab, big, h('div', { class: 'spacer' }), btn);
     }
-    // (counted)
-    if (!X.told) { X.told = true; setLine(say('counted', { impl: X.usingHand ? 'your hand' : implThe(I), n: X.need, strength: Impl.STRENGTHS[X.strength].label.toLowerCase() }), 'neutral'); }
-    const n = h('span', { class: 'n' }, String(X.count)), zone = h('button', { class: 'tapzone' }, n, h('span', {}, `of ${X.need}. Tap after each one.`));
+    // (counted: a charge at a time, if there's more than one)
+    const pi = Session.part(X), Pt = X.parts[pi], multi = X.parts.length > 1, from = partStart(X.parts, pi);
+    if (X.toldPart !== pi) {
+      X.toldPart = pi;
+      if (pi === 0) setLine(say('counted', { impl: X.usingHand ? 'your hand' : implThe(I), n: X.need, strength: Impl.STRENGTHS[X.strength].label.toLowerCase() }) + (multi ? ' ' + pn(`First, ${Pt.n} for ${partName(Pt)}.`) : ''), 'neutral');
+      else setLine(pn(`Now ${Pt.n} for ${partName(Pt)}.`), 'neutral');
+    }
+    const n = h('span', { class: 'n' }, String(X.count - from)), zone = h('button', { class: 'tapzone' }, n,
+      h('span', {}, multi ? `of ${Pt.n}, for ${partName(Pt)}` : `of ${X.need}. Tap after each one.`), multi ? h('small', {}, `${X.count} of ${X.need} in all`) : null);
     const breathe = () => {
       if (Session.breatherOver(X, now())) { zone.disabled = false; return draw(true); }
       zone.disabled = true; n.textContent = mmss(X.breatherTill - now());
@@ -494,8 +538,9 @@ function sessionScreen() {
       const r = Session.stroke(X, now());
       if (r.said === 'breather') return;
       if (r.said === 'tooQuick') { setLine(say('tooQuick'), 'neutral'); zone.classList.remove('shake'); void zone.offsetWidth; zone.classList.add('shake'); return; }
-      if (r.counted) { sound('tap'); n.textContent = String(X.count); if (r.said === 'last') setLine(say('last'), 'soft'); }
-      if (r.said === 'colour' || r.said === 'last') draw(true);
+      if (r.counted) { sound('tap'); n.textContent = String(X.count - from); if (r.said === 'last') setLine(say('last'), 'soft'); }
+      if (r.said === 'part') X.partDone = pn(`That’s ${partName(X.parts[r.done])} done.`);
+      if (r.said === 'colour' || r.said === 'last' || r.said === 'part') draw(true);
     };
     stage.replaceChildren(zone, h('div', { class: 'lab' }, X.usingHand ? 'Your hand, now' : '', X.gap > Session.GAP.usual ? ' Slower: a breath between.' : ''));
     if (!Session.breatherOver(X, now())) { breathe(); tick = setInterval(breathe, 500); }
@@ -670,10 +715,32 @@ function aboutSheet() {
     h('p', {}, 'Red stops anything, at once. Nothing is given when you’ve been drinking or you’re ill. Everything stays on this device.'),
     h('p', { class: 'note' }, 'Dommi is for adults. Made after Subbi, the other way round.')));
 }
+// (starting again is saying goodbye: from scratch with them, or someone new. Either way, everything you had together goes)
 async function startAgain() {
-  const a = await ask('Start again? Everything here is wiped: the rules, what’s owed, and me.', [{ label: 'Keep it', value: false, cls: 'go' }, { label: 'Wipe it and start again', value: true, cls: 'red' }], 'concerned');
-  if (!a) return;
-  store.clear(); location.reload();
+  const pet = S.dom.pet;
+  await tellText(`Start again? Then this is goodbye, ${pet}. Everything we’ve built goes with it: your rules, what’s owed, all I’ve learned about you.`, 'wistful');
+  const a = await ask('Would you rather start from scratch with me?', [{ label: 'Yes, from scratch with you', value: 'same', cls: 'go' },
+    { label: 'No, someone new', value: 'new' }, { label: 'Actually, let’s not', value: null }], 'tender');
+  if (!a) return tellText('Good. I’d rather keep you.', 'soft');
+  if (a === 'same') await tellText('Then we begin again, you and me. New terms, and a clean slate.', 'soft');
+  else {
+    await tellText(`Thank you for trusting me, ${pet}. With all of it. It meant something.`, 'tender');
+    await tellText('Look after yourself. I wish you well.', 'soft');
+  }
+  const dom = S.dom;
+  stopTimer(); wake(false); Talk.close();
+  store.clear(); S = null; screen = 'setup'; said.length = 0; idle = null;
+  root.Setup.start(begin, a === 'same' ? { dom } : { skipGate: true });
+}
+// (the terms agreed: a new start)
+function begin(made) {
+  S = made; save(); screen = 'home';
+  home();
+  run(async () => {
+    await tellText(`Those are the terms, ${S.dom.pet}. I’ll hold you to them.`, 'smug');
+    await tellText('Check in with me each morning, and tell me goodnight. If you break a rule, I’ll know. If I don’t, you’ll tell me.', 'neutral');
+    if (S.impls.some(I => I.state === 'calibrate')) await tellText('Your implements need calibrating before I use them. When you’re free.', 'calm');
+  });
 }
 
 // ── Time ──
@@ -725,19 +792,10 @@ function boot() {
   if (DEV) devBar();
   store = Save.store();
   try { S = store.load(); } catch (e) { S = null; toast(e.message); }
-  if (!S) return root.Setup.start(made => {
-    S = made; save();
-    home();
-    run(async () => {
-      await tellText(`Those are the terms, ${S.dom.pet}. I’ll hold you to them.`, 'smug');
-      await tellText('Check in with me each morning, and tell me goodnight. If you break a rule, I’ll know. If I don’t, you’ll tell me.', 'neutral');
-      if (S.impls.some(I => I.state === 'calibrate')) await tellText('Your implements need calibrating before I use them. When you’re free.', 'calm');
-    });
-    setInterval(tick, 30e3);
-  });
+  setInterval(tick, 30e3);
+  if (!S) { screen = 'setup'; return root.Setup.start(begin); }
   World.advance(S, now()); recover(); drain(); save();
   if (S.focus) focusScreen(); else home();
-  setInterval(tick, 30e3);
 }
 
 root.App = { now, get S() { return S; }, boot, home };

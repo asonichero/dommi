@@ -77,7 +77,7 @@ function creator(C, step, next, back) {
     h('h1', { class: 'title' }, 'Your Dom/me'), steps,
     h('div', { class: 'panel' }, body),
     err,
-    h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: back }, 'Back'), h('button', { class: 'btn go', onclick: () => { const e = ok(); if (e) err.textContent = e; else next(); } }, 'Next'))));
+    h('div', { class: 'foot' }, back ? h('button', { class: 'btn', onclick: back }, 'Back') : h('span'), h('button', { class: 'btn go', onclick: () => { const e = ok(); if (e) err.textContent = e; else next(); } }, 'Next'))));
 }
 
 // ── One implement's questions: what it's made of (what's refused, said), and a nickname (a paddle must have one) ──
@@ -158,7 +158,7 @@ function terms(Tm, dom, i, next, back) {
   const nextLabel = name === 'lights' ? 'Agree to the terms' : 'Next';
   return h('div', { class: 'screen scroll' }, h('div', { class: 'page' },
     h('h1', { class: 'title' }, 'The terms'), steps, body, err,
-    h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: back }, 'Back'), h('button', { class: 'btn go', onclick: () => { const e = ok(); if (e) err.textContent = e; else next(); } }, nextLabel))));
+    h('div', { class: 'foot' }, back ? h('button', { class: 'btn', onclick: back }, 'Back') : h('span'), h('button', { class: 'btn go', onclick: () => { const e = ok(); if (e) err.textContent = e; else next(); } }, nextLabel))));
 }
 // (the run-through: paddles first; the chopping board only if there are none; then the hairbrush, the hanger, the belt)
 function implsRun(Tm, re) {
@@ -182,21 +182,27 @@ function implsRun(Tm, re) {
     implForm({ kind: Q.kind, addLabel: 'Yes, add it', add: I => { Tm.impls.push(I); next(); }, leave, leaveLabel: Q.kind === 'belt' ? 'No belt, or leave it out' : 'Leave it out' }));
 }
 
-function start(done) {
-  const C = { gender: 'woman', pronouns: 'she', name: '', style: 'strict', title: '', pet: '', look: Object.assign({}, Dom.LOOK, { hairStyle: 'long' }), seed: (Date.now() >>> 0) % 100000 + 1 };
+// (o.skipGate: from the creator, when you're starting again with someone new. o.dom: from the terms, starting again with the same Dom/me)
+function start(done, o) {
+  o = o || {};
+  const D = o.dom, first = D ? 4 : o.skipGate ? 1 : 0;
+  const C = D ? { gender: D.gender, pronouns: D.pronouns, name: D.name, style: D.style, title: D.title, pet: D.pet, look: Object.assign({}, D.look), seed: 1 }
+    : { gender: 'woman', pronouns: 'she', name: '', style: 'strict', title: '', pet: '', look: Object.assign({}, Dom.LOOK, { hairStyle: 'long' }), seed: (Date.now() >>> 0) % 100000 + 1 };
   const Tm = { rules: { checkin: { on: true, time: '09:00', strictness: 'firm' }, focus: { on: true, minutes: 25, time: '20:00', strictness: 'firm' }, bedtime: { on: true, time: '23:00', strictness: 'firm' } },
     allow: { warning: true, lines: true, corner: true, focus: true, earlyBed: true, spanking: false }, way: 'ifSaid', range: 'real', later: { 1: false, 2: false },
     impls: [], excluded: [], run: 0, adding: null, positions: {} };
   const go = step => {
+    step = Math.max(first, step);
+    const back = s => (step > first ? s : null);
     if (step === 0) return mount(gate(() => go(1)));
-    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), () => go(step - 1)), 'creator' + step);
+    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), back(() => go(step - 1))), 'creator' + step);
     const dom = Dom.create(C);
     let i = step - 4;
     const skip = k => !Tm.allow.spanking && ['how', 'impls', 'positions'].includes(STEPS[k]);
     if (i >= STEPS.length) return finish(dom);
     if (skip(i)) return go(step + (go.dir || 1));
     go.dir = 1;
-    mount(terms(Tm, dom, i, () => { go.dir = 1; go(step + 1); }, () => { go.dir = -1; go(step - 1); }), 'terms' + i);
+    mount(terms(Tm, dom, i, () => { go.dir = 1; go(step + 1); }, back(() => { go.dir = -1; go(step - 1); })), 'terms' + i);
   };
   const finish = dom => {
     const rules = ['checkin', 'focus', 'bedtime'].map(id => Rules.make(id, { on: Tm.rules[id].on, strictness: Tm.rules[id].strictness,
@@ -205,7 +211,7 @@ function start(done) {
       terms: { allow: Tm.allow, ways: Tm.way === 'ifSaid' ? ['under', 'bare'] : ['under'], range: Tm.range, later: Tm.later, excluded: Tm.excluded } });
     done(S);
   };
-  go(0);
+  go(first);
 }
 
 root.Setup = { start, implForm };

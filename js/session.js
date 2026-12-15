@@ -10,7 +10,8 @@
 //
 //   Session.create(plan, { impl, ways, edge, t }) → X · Session.inPosition(X, t) · Session.runStart(X, t) · Session.runEnd(X, t)
 //   · Session.stroke(X, t) → { counted, said } · Session.colour(X, colour, why, t) · Session.breatherOver(X, t) · Session.enough(X, t)
-//   · Session.red(X, t) · Session.result(X) · Session.unit(X) · Session.YELLOW · Session.GAP · Session.CALLS
+//   · Session.red(X, t) · Session.result(X) · Session.unit(X) · Session.part(X) (which charge the count is on) · Session.YELLOW · Session.GAP
+//   · Session.CALLS
 (function (root) {
 'use strict';
 const use = (name, file) => root[name] || require(file);
@@ -25,8 +26,12 @@ function create(plan, o) {
   const P = plan.params || plan;
   return { plan: P, impl: o.impl, hand: use('Impl', './implements.js').hand(), ways: o.ways || ['under'], edge: o.edge || 28.8,
     phase: 'position', run: 0, runAt: null, count: 0, need: P.strokes || 0, strength: P.strength, gap: GAP.usual, last: null, calls: 0,
-    usingHand: o.impl.kind === 'hand', asked: 0, yellows: [], ended: null, dose: 0, start: o.t || 0, breatherTill: null, used: [o.impl.kind === 'hand' ? 'hand' : o.impl.id] };
+    usingHand: o.impl.kind === 'hand', asked: 0, yellows: [], ended: null, dose: 0, start: o.t || 0, breatherTill: null, used: [o.impl.kind === 'hand' ? 'hand' : o.impl.id],
+    since: 0, parts: P.parts && P.parts.length ? P.parts : [{ rules: [], n: P.strokes || 0 }] };
 }
+// (several charges are taken in turn: which one the count is on now, and where each ends)
+const ends = X => { let c = 0; return X.parts.map(p => (c += p.n)); };
+const part = X => { const e = ends(X), i = e.findIndex(x => X.count < x); return i < 0 ? X.parts.length - 1 : i; };
 const Impl = () => use('Impl', './implements.js'), Disc = () => use('Discipline', './discipline.js');
 // (one stroke now, in units: the implement or your hand, at the strength it's at)
 const unit = X => Impl().factor(X.usingHand ? X.hand : X.impl, X.plan.way, X.ways) * Impl().STRENGTHS[X.strength].k;
@@ -47,9 +52,12 @@ function stroke(X, t) {
   if (X.phase !== 'counted' || X.ask) return { counted: false };
   if (!breatherOver(X, t)) return { counted: false, said: 'breather' };
   if (X.last != null && t - X.last < X.gap && X.calls < CALLS) { X.calls++; X.last = t; return { counted: false, said: 'tooQuick' }; }
-  X.count++; X.last = t; X.dose += unit(X);
+  X.count++; X.last = t; X.dose += unit(X); X.since++;
   if (X.count >= X.need) { X.phase = 'done'; X.ended = 'done'; return { counted: true, said: 'last' }; }
-  if (X.count % every(X) === 0) { X.ask = true; return { counted: true, said: 'colour' }; }
+  // (one charge done, and the next to come: a pause, and your colour)
+  const e = ends(X).indexOf(X.count);
+  if (e >= 0 && e < X.parts.length - 1) { X.ask = true; X.since = 0; return { counted: true, said: 'part', done: e }; }
+  if (X.since >= every(X)) { X.ask = true; X.since = 0; return { counted: true, said: 'colour' }; }
   return { counted: true };
 }
 // (your answer to "Colour?": green carries on; yellow pauses it and puts it right; red ends it)
@@ -74,7 +82,7 @@ function result(X) {
     weight: Math.round(Disc().spanking({ add: a, peak }) * 1000) / 1000, yellows: X.yellows.slice(), used: X.used.slice(), runs: X.run };
 }
 
-const api = { GAP, CALLS, BREATHER, YELLOW, create, unit, every, inPosition, runStart, runEnd, stroke, colour, breatherOver, enough, red, result };
+const api = { GAP, CALLS, BREATHER, YELLOW, create, unit, every, part, ends, inPosition, runStart, runEnd, stroke, colour, breatherOver, enough, red, result };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Session = api;
 })(typeof window !== 'undefined' ? window : globalThis);
