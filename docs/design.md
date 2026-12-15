@@ -110,8 +110,12 @@ Not everyone has a paddle. At setup your Dom/me asks what you have, in this orde
 ### Calibration
 
 Every implement is calibrated before it's used, and can be calibrated again whenever you like. A test is short, and it's warmed up first, as every session is.
+
+**Bare and over clothes.** Each implement is calibrated each way your terms allow: bare, over clothes, or both. If both are agreed, there's a test for each, over clothes first. Your clothes take some of it, and how much is measured for each implement, in place of Subbi's fixed figures (`CUSHION`). If you agree to the other way later, every implement is marked *to calibrate* for it, as a new one is.
+
+A test:
 1. **Warm up** with your hand.
-2. **The reference:** three with your hand at Firm.
+2. **The reference:** three with your hand at Firm, the same way (bare or over clothes).
 3. **The implement:** three at Light, then three at Firm, on the same spot.
 4. **Your report:**
    - **Sting**, 1 to 5: sharp and on the surface.
@@ -233,6 +237,5 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Calibration.** Bare, or over clothes? Or each, if both are in your terms?
 - **Counting.** Counting strokes by the microphone, on the device with nothing recorded, so the count needs no taps?
 - **Hosting.** As for Subbi: a host whose terms allow adult content, for the app and now the relay.
