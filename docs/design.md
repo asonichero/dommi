@@ -134,6 +134,7 @@ Not everyone's sofa arm can be reached or will hold them. At setup Dommi asks wh
 - **Over the arm of the sofa**, bent over it, if it holds you.
 - **Kneeling over the sofa**: kneeling on the floor, your chest down on the seat.
 - **Over the bed**: bent over its edge, or kneeling at its side.
+- **Lying flat**, face down, on the sofa or the bed.
 - **Bent over the table**, or **at the worktop** (Subbi's `table` and `worktop`).
 
 Dommi only picks positions you said you have, and only those that leave room for the implement it's chosen: the belt and the hanger need room to swing.
