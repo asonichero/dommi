@@ -88,7 +88,7 @@ function home() {
     h('button', { class: 'btn', onclick: tellSheet }, pn('Tell {them}')),
     h('button', { class: 'btn', onclick: () => run(goodnightFlow) }, 'Goodnight'));
   mount(h('div', { class: 'screen' }, top, h('div', { class: 'home scroll' }, bubble, chips, today,
-    h('div', { class: 'runline' }, n === 1 ? 'A day without a rule broken' : n > 1 ? `${n} days without a rule broken` : '')), actions));
+    h('div', { class: 'runline' }, n === 1 ? 'A day without a rule broken' : n > 1 ? `${n} days without a rule broken` : '')), actions), 'home');
 }
 function status(t) {
   const St = S.states, style = Dom.STYLES[S.dom.style].label;
@@ -595,23 +595,24 @@ function menu() {
     item('Back up or restore', saveSheet), item('About Dommi', aboutSheet),
     h('button', { class: 'btn quiet', onclick: () => { close(); run(startAgain); } }, 'Start again')));
 }
+// (the menu's sheets: each is drawn again in place as you change it, scrolled where it was)
 function rulesSheet() {
-  const re = () => { close(); rulesSheet(); };
+  const re = () => close.update(body());
   const check = (on, fn) => h('button', { class: 'check' + (on ? ' on' : ''), onclick: fn });
-  const rows = S.rules.map(r => {
-    const time = k => h('input', { type: 'time', value: r.params[k], onchange: e => { r.params[k] = e.target.value; save(); } });
+  const body = () => h('div', {}, S.rules.map(r => {
+    const time = k => h('input', { type: 'time', value: r.params[k], onchange: e => { r.params[k] = e.target.value; save(); re(); } });
     const strict = h('select', { onchange: e => { r.strictness = e.target.value; save(); } }, Object.keys(Rules.STRICT).map(k => h('option', { value: k, selected: r.strictness === k }, cap(k))));
-    const opts = r.type === 'focus' ? [h('select', { onchange: e => { r.params.minutes = +e.target.value; save(); } }, [10, 15, 20, 25, 30, 45, 60].map(m => h('option', { value: m, selected: r.params.minutes === m }, m + ' minutes'))), 'by', time('time'), strict] : [time('time'), strict];
+    const opts = r.type === 'focus' ? [h('select', { onchange: e => { r.params.minutes = +e.target.value; save(); re(); } }, [10, 15, 20, 25, 30, 45, 60].map(m => h('option', { value: m, selected: r.params.minutes === m }, m + ' minutes'))), 'by', time('time'), strict] : [time('time'), strict];
     return h('div', { class: 'rule' }, check(r.on, () => { r.on = !r.on; save(); re(); }), Rules.label(r), h('div', { class: 'opts' }, opts));
-  });
-  const close = sheet('Your rules', h('div', {}, rows, h('p', { class: 'note', style: { marginTop: 'calc(var(--u) * 5)' } }, 'Changes count from now. Always in force: tell the truth, no back-talk, take a consequence once it’s given.')), { onClose: () => { if (screen === 'home') home(); } });
+  }), h('p', { class: 'note', style: { marginTop: 'calc(var(--u) * 5)' } }, 'Changes count from now. Always in force: tell the truth, no back-talk, take a consequence once it’s given.'));
+  const close = sheet('Your rules', body(), { onClose: () => { if (screen === 'home') home(); } });
 }
 function termsSheet() {
-  const A = S.terms.allow, re = () => { close(); termsSheet(); };
+  const A = S.terms.allow, re = () => close.update(body());
   const check = (on, fn, fixed) => h('button', { class: 'check' + (on ? ' on' : '') + (fixed ? ' fixed' : ''), onclick: fixed ? null : fn });
   const row = (k, label) => h('div', { class: 'rule' }, check(A[k], () => { A[k] = !A[k]; save(); re(); }, k === 'warning'), label);
   const seg = (opts, cur, set) => h('div', { class: 'seg' }, opts.map(([k, l]) => h('button', { class: 'btn' + (cur === k ? ' on' : ''), onclick: () => { set(k); save(); re(); } }, l)));
-  const close = sheet('What they may give you', h('div', {},
+  const body = () => h('div', {},
     row('warning', 'A warning'), row('lines', 'Lines'), row('corner', 'Corner time'), row('focus', 'An extra focus block'), row('earlyBed', 'An early night'), row('spanking', 'Real discipline, instructed'),
     A.spanking ? [h('div', { class: 'group' }, 'Bare, or over underwear'),
       seg([['ifSaid', 'Bare, if they say so'], ['under', 'Always over underwear']], S.terms.ways.includes('bare') ? 'ifSaid' : 'under', k => { S.terms.ways = k === 'ifSaid' ? ['under', 'bare'] : ['under']; for (const I of S.impls) if (I.state === 'ready' && !Impl.ready(I, S.terms.ways)) I.state = 'calibrate'; }),
@@ -619,27 +620,32 @@ function termsSheet() {
       h('div', { class: 'group' }, 'For later, once there’s trust'),
       h('div', { class: 'rule' }, check(S.terms.later[1], () => { S.terms.later[1] = !S.terms.later[1]; save(); re(); }), 'Heavier implements'),
       h('div', { class: 'rule' }, check(S.terms.later[2], () => { S.terms.later[2] = !S.terms.later[2]; save(); re(); }), 'The heaviest, and the stingiest'),
-      !Object.values(S.positions).some(Boolean) ? h('p', { class: 'err' }, 'Choose at least one position, from the menu.') : null] : null),
-  { onClose: () => { if (screen === 'home') home(); } });
+      !Object.values(S.positions).some(Boolean) ? h('p', { class: 'err' }, 'Choose at least one position, from the menu.') : null] : null);
+  const close = sheet('What they may give you', body(), { onClose: () => { if (screen === 'home') home(); } });
 }
 function positionsSheet() {
-  const re = () => { close(); positionsSheet(); };
-  const close = sheet('Your positions', h('div', {}, Object.entries(Impl.POSITIONS).map(([k, X]) => h('div', { class: 'rule' },
-    h('button', { class: 'check' + (S.positions[k] ? ' on' : ''), onclick: () => { S.positions[k] = !S.positions[k]; save(); re(); } }), X.label))));
+  const re = () => close.update(body());
+  const body = () => h('div', {}, Object.entries(Impl.POSITIONS).map(([k, X]) => h('div', { class: 'rule' },
+    h('button', { class: 'check' + (S.positions[k] ? ' on' : ''), onclick: () => { S.positions[k] = !S.positions[k]; save(); re(); } }), X.label)));
+  const close = sheet('Your positions', body());
 }
 function implsSheet() {
-  const re = () => { close(); implsSheet(); }, tier = World.tierOk(S), t = now();
-  const stateOf = I => I.setAside ? 'Set aside till you’ve healed' : I.state === 'calibrate' ? 'Needs calibrating' : I.notToday === World.today(S, t) ? 'Not today' : Impl.tier(I) > tier ? 'Ready, for later' : 'Ready';
-  const list = h('div', { class: 'list' }, S.impls.filter(I => I.state !== 'retired').map(I => h('div', { class: 'li' },
-    h('span', { class: 'grow' }, cap(Impl.name(I)), h('br'), h('small', {}, stateOf(I))),
-    I.state === 'calibrate' ? h('button', { class: 'btn', onclick: () => { close(); run(() => calibrateFlow(I)); } }, 'Calibrate') : null,
-    I.kind !== 'hand' && I.state === 'ready' && I.notToday !== World.today(S, t) ? h('button', { class: 'btn', onclick: () => { World.notToday(S, now(), I.id); save(); re(); } }, 'Not today') : null,
-    I.kind !== 'hand' ? h('button', { class: 'btn quiet', onclick: () => { World.retire(S, I.id); save(); re(); } }, 'Retire') : null)));
+  const re = () => close.update(body()), tier = World.tierOk(S);
+  const stateOf = (I, day) => I.setAside ? 'Set aside till you’ve healed' : I.state === 'calibrate' ? 'Needs calibrating' : I.notToday === day ? 'Not today' : Impl.tier(I) > tier ? 'Ready, for later' : 'Ready';
   const add = h('div', { class: 'stack' });
-  const kinds = h('div', { class: 'seg' }, Object.entries(Impl.KINDS).filter(([k]) => k !== 'hand').map(([k, K]) => h('button', { class: 'btn', onclick: () => {
-    add.replaceChildren(h('div', { class: 'group' }, K.label), root.Setup.implForm({ kind: k, add: I => { World.addImpl(S, now(), I); save(); close(); toast(`${cap(Impl.name(I))}: added. Calibrate it when you’re free.`); implsSheet(); } }));
-  } }, cap(K.label.replace(/^A /, '').replace(/ with a handle$/, '')))));
-  const close = sheet('Your implements', h('div', {}, list, h('div', { class: 'group' }, 'Something new?'), kinds, add), { onClose: () => { if (screen === 'home') home(); } });
+  const body = () => {
+    const day = World.today(S, now());
+    const list = h('div', { class: 'list' }, S.impls.filter(I => I.state !== 'retired').map(I => h('div', { class: 'li' },
+      h('span', { class: 'grow' }, cap(Impl.name(I)), h('br'), h('small', {}, stateOf(I, day))),
+      I.state === 'calibrate' ? h('button', { class: 'btn', onclick: () => { close(); run(() => calibrateFlow(I)); } }, 'Calibrate') : null,
+      I.kind !== 'hand' && I.state === 'ready' && I.notToday !== day ? h('button', { class: 'btn', onclick: () => { World.notToday(S, now(), I.id); save(); re(); } }, 'Not today') : null,
+      I.kind !== 'hand' ? h('button', { class: 'btn quiet', onclick: () => { World.retire(S, I.id); save(); re(); } }, 'Retire') : null)));
+    const kinds = h('div', { class: 'seg' }, Object.entries(Impl.KINDS).filter(([k]) => k !== 'hand').map(([k, K]) => h('button', { class: 'btn', onclick: () => {
+      add.replaceChildren(h('div', { class: 'group' }, K.label), root.Setup.implForm({ kind: k, add: I => { World.addImpl(S, now(), I); save(); add.replaceChildren(); re(); toast(`${cap(Impl.name(I))}: added. Calibrate it when you’re free.`); } }));
+    } }, cap(K.label.replace(/^A /, '').replace(/ with a handle$/, '')))));
+    return [list, h('div', { class: 'group' }, 'Something new?'), kinds, add];
+  };
+  const close = sheet('Your implements', body(), { onClose: () => { if (screen === 'home') home(); } });
 }
 function saveSheet() {
   const file = h('input', { type: 'file', accept: '.json,application/json', class: 'hide', onchange: async e => {

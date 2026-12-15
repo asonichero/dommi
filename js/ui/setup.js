@@ -32,7 +32,7 @@ function creator(C, step, next, back) {
   const draw = () => portrait(cv, Dom.create(C), step === 3 ? 'smug' : 'neutral');
   const err = h('div', { class: 'err' });
   let body;
-  const reRender = () => mount(creator(C, step, next, back));
+  const reRender = () => mount(creator(C, step, next, back), 'creator' + step);
   if (step === 1) {
     const names = Dom.suggest(C.gender, C.seed, 4);
     const nameIn = h('input', { type: 'text', value: C.name || '', maxlength: 24, placeholder: 'Or a name of your own', oninput: e => { C.name = e.target.value; } });
@@ -107,7 +107,7 @@ function terms(Tm, dom, i, next, back) {
   const cv = h('canvas', { width: 48, height: 48 }); portrait(cv, dom, 'neutral');
   const say = text => h('div', { class: 'say panel' }, cv, h('div', {}, h('span', { class: 'who' }, dom.name), root.Dom.pn(dom, text)));
   const err = h('div', { class: 'err' });
-  const re = () => mount(terms(Tm, dom, i, next, back));
+  const re = () => mount(terms(Tm, dom, i, next, back), 'terms' + i);
   const check = (on, fn, fixed) => h('button', { class: 'check' + (on ? ' on' : '') + (fixed ? ' fixed' : ''), onclick: fixed ? null : fn });
   let body, ok = () => null;
   if (name === 'rules') {
@@ -189,14 +189,14 @@ function start(done) {
     impls: [], excluded: [], run: 0, adding: null, positions: {} };
   const go = step => {
     if (step === 0) return mount(gate(() => go(1)));
-    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), () => go(step - 1)));
+    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), () => go(step - 1)), 'creator' + step);
     const dom = Dom.create(C);
     let i = step - 4;
     const skip = k => !Tm.allow.spanking && ['how', 'impls', 'positions'].includes(STEPS[k]);
     if (i >= STEPS.length) return finish(dom);
     if (skip(i)) return go(step + (go.dir || 1));
     go.dir = 1;
-    mount(terms(Tm, dom, i, () => { go.dir = 1; go(step + 1); }, () => { go.dir = -1; go(step - 1); }));
+    mount(terms(Tm, dom, i, () => { go.dir = 1; go(step + 1); }, () => { go.dir = -1; go(step - 1); }), 'terms' + i);
   };
   const finish = dom => {
     const rules = ['checkin', 'focus', 'bedtime'].map(id => Rules.make(id, { on: Tm.rules[id].on, strictness: Tm.rules[id].strictness,

@@ -2,7 +2,7 @@
 // sheets from the bottom, a toast, your Dom/me's portrait (Subbi's js/ui/figure.js), and the conversation box: their card on top, centred,
 // with the choices under it (Subbi's layout). And the screen kept on while you're at something (the Screen Wake Lock API).
 //
-//   View.h(tag, props, ...kids) · View.mount(el) · View.fit() · View.sheet(title, body) → close · View.toast(text)
+//   View.h(tag, props, ...kids) · View.mount(el, key) · View.fit() · View.sheet(title, body) → close (close.update(body)) · View.toast(text)
 //   · View.portrait(canvas, dom, expr) · View.Talk.say(dom, text, expr) · View.Talk.ask(dom, text, options, expr) → value · View.Talk.close()
 //   · View.wake(on)
 (function (root) {
@@ -22,19 +22,28 @@ function h(tag, props, ...kids) {
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k.nodeType ? k : document.createTextNode(String(k)));
   return el;
 }
-function mount(el) { const app = $('#app'); app.replaceChildren(el); return el; }
+// (a screen into the app. Given the key of the screen that's showing, it's the same screen drawn again: it keeps where you'd scrolled to)
+function mount(el, key) {
+  const app = $('#app'), same = key != null && app.dataset.key === key;
+  const tops = same ? [...app.querySelectorAll('.scroll')].map(x => x.scrollTop) : [];
+  app.replaceChildren(el); app.dataset.key = key == null ? '' : key;
+  if (same) [...app.querySelectorAll('.scroll')].forEach((x, i) => { if (tops[i]) x.scrollTop = tops[i]; });
+  return el;
+}
 // (the UI's pixel: as many whole device pixels as fit a 205-pixel column, at least one)
 function fit() {
   const dpr = devicePixelRatio || 1, k = Math.max(1, Math.floor(Math.min(innerWidth, 470) * dpr / 205)), u = k / dpr, root = document.documentElement.style;
   root.setProperty('--u', u + 'px'); root.setProperty('--f', 10 * u + 'px'); root.setProperty('--lh', 13 * u + 'px');
 }
+// (a sheet from the bottom. close.update(body) draws it again where it is, scrolled where it was)
 function sheet(title, body, o) {
   const veil = h('div', { id: 'veil' }), close = () => { veil.remove(); el.remove(); if (o && o.onClose) o.onClose(); };
+  const inner = h('div', { class: 'body' }, body);
   const el = h('div', { class: 'sheet panel', role: 'dialog' },
-    h('div', { class: 'head' }, h('h2', {}, title), h('button', { class: 'btn ibtn', 'aria-label': 'Close', onclick: close }, '✕')),
-    h('div', { class: 'body' }, body));
+    h('div', { class: 'head' }, h('h2', {}, title), h('button', { class: 'btn ibtn', 'aria-label': 'Close', onclick: close }, '✕')), inner);
   veil.addEventListener('click', close);
   document.body.append(veil, el);
+  close.update = b => { const top = inner.scrollTop; inner.replaceChildren(...[b].flat()); inner.scrollTop = top; };
   return close;
 }
 let toastT = null;
