@@ -19,7 +19,7 @@ This brief records the decisions made so far. The open questions are at the end.
 | Platform | An installable web app (PWA), mobile first, no build step. The engine is ported from Subbi as Subbi's was from Thorn, each file saying where it came from. |
 | Time | Real time, on your clock. Away, ill and impaired each pause things, differently (below). |
 | Notifications | Web push through a small relay that knows only when to ping you. Everything else stays on the device. |
-| Content | As in Subbi: clothes may be lowered for discipline and marks are reported. No sexual content. |
+| Content | As in Subbi, clothes come down for discipline and marks are reported. A correction is given over underwear at most, and bare if the terms allow it. No sexual content. |
 | Audience | An 18+ gate, terms and a privacy note before anything else. |
 | Fail state | Your Dom/me never walks out on you. Repeated misses or reds bring the serious talk, which lowers the bar rather than raising it. |
 
@@ -86,7 +86,7 @@ Lines are typed in the app and checked. Corner time is timed with the phone down
 Instructed discipline is off until you turn it on in the terms. There, as in Subbi, you agree what your Dom/me may give you, and nothing outside it can be given:
 - which consequences (and the spanking as one of them);
 - your implements and your positions (below);
-- bare, if your Dom/me says so, or always over clothes;
+- bare, if your Dom/me says so, or always over your underwear. Trousers or a skirt always come off, so there's only ever one layer, or none;
 - how far a correction should take you: *make it sting*, *make it real*, or *to the edge*;
 - what's agreed now, and what's agreed for later, once there's trust.
 
@@ -111,11 +111,11 @@ Not everyone has a paddle. At setup your Dom/me asks what you have, in this orde
 
 Every implement is calibrated before it's used, and can be calibrated again whenever you like. A test is short, and it's warmed up first, as every session is.
 
-**Bare and over clothes.** Each implement is calibrated each way your terms allow: bare, over clothes, or both. If both are agreed, there's a test for each, over clothes first. Your clothes take some of it, and how much is measured for each implement, in place of Subbi's fixed figures (`CUSHION`). If you agree to the other way later, every implement is marked *to calibrate* for it, as a new one is.
+**Bare and over underwear.** Each implement is calibrated each way your terms allow: bare, over your underwear, or both. If both are agreed, there's a test for each, over underwear first. Underwear takes a little of it, and how much is measured for each implement, in place of Subbi's fixed figure (`CUSHION`). It doesn't reach the upper thighs, so they're calibrated bare either way. If you agree to the other way later, every implement is marked *to calibrate* for it, as a new one is.
 
 A test:
 1. **Warm up** with your hand.
-2. **The reference:** three with your hand at Firm, the same way (bare or over clothes).
+2. **The reference:** three with your hand at Firm, the same way (bare or over underwear).
 3. **The implement:** three at Light, then three at Firm, on the same spot.
 4. **Your report:**
    - **Sting**, 1 to 5: sharp and on the surface.
@@ -165,11 +165,11 @@ Your Dom/me only picks positions you said you have, and only those that leave ro
   - What's your colour?
   - Are you somewhere private, with time to yourself?
   - And Dommi already knows if you're still tender (below).
-- **The instruction.** The implement (by nickname), the position, bare or over clothes, the area (cheek, sit spot or upper thighs), how many, and how hard. "Bramble. Kneeling over the sofa. Bare. Twelve, counted, Firm. Tell me when you're in position."
+- **The instruction.** The implement (by nickname), the position, bare or over your underwear, the area (cheek, sit spot or upper thighs), how many, and how hard. "Bramble. Trousers off, and those down. Kneeling over the sofa. Twelve, counted, Firm. Tell me when you're in position."
 - **Warm up first, always**, with your hand. Subbi's warm-up: Steady and Firm from the start; the brush from halfway warm; much heavier, from three-quarters.
 - **Two ways it's given:**
   - **Timed**, for the hand: "Thirty seconds. Steady. Both sides." Paced by Subbi's smack sounds, as a metronome.
-  - **Counted**, one at a time: you give it, then tap to count it. A count missed can be called ("That one's again."), but only so many times in a session.
+  - **Counted**, one at a time: you give it, then tap to count it. There's no microphone: the count is always yours to tap. A count missed can be called ("That one's again."), but only so many times in a session.
 - **Your colour** is asked every few strokes, and yellow pauses it, with what would put it right: slower, lighter, back to your hand, or a breather. Red ends it.
 - **The end.** Your Dom/me says it's done, then a marks check, then aftercare.
 
@@ -237,5 +237,4 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Counting.** Counting strokes by the microphone, on the device with nothing recorded, so the count needs no taps?
 - **Hosting.** As for Subbi: a host whose terms allow adult content, for the app and now the relay.
