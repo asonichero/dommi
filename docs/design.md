@@ -198,6 +198,23 @@ After every consequence but a warning: water, cream if there are marks, and Domm
 
 Subbi's sub can end the arrangement. Dommi never does that to you. Instead, repeated misses, yellows or reds, or a list that keeps growing, bring Dommi out of character for a serious talk: what's going on, whether the bar's too high, whether to pause. Put right, it goes on lighter.
 
+## Notifications
+
+A web app can't alert you while it's closed on its own (Subbi's play notes say so), so Dommi's pages come through a small relay, by web push.
+- **What the relay holds.** Your push subscription, and a list of times, each with an id that means nothing on its own. No account, no name, no rules, nothing you've done.
+- **What it sends.** At each time it sends the id, and no more. Dommi's service worker turns that into the notification on the device, from what's kept there, so the relay never sees what a notification says.
+- **What the lock screen says.** Your choice:
+  - neutral ("You have an appointment.");
+  - or Dommi's voice ("Bed. Now.").
+  
+  Either way it never names an implement or a consequence.
+- **Kept in step.** When your rules or Dommi's plans change, the app sends the relay the next few days' times, in place of the old ones. Away, ill, impaired or red clears them until you're back.
+- **On iPhone.** Push only works once Dommi is added to the Home Screen (iOS 16.4 and later). Setup walks you through adding it, and asks to send notifications from a tap, as Safari requires.
+- **Without it.** If push isn't allowed or the relay can't be reached, Dommi still works: it catches up when you open it, as Subbi does.
+- **Forgetting you.** Turning notifications off, or a subscription that stops working, drops it from the relay.
+
+The relay is small: it stores the schedule, sends at the times, and holds the push keys. The service worker needs what it shows kept where it can read it (IndexedDB), as well as the save.
+
 ## Building it
 
 What's ported from Subbi, with a header in each file saying so:
@@ -215,8 +232,7 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Notifications.** Web push through a small relay (it needs a host), or a native wrapper with local notifications (no server, but app store review)?
 - **Dommi's name.** Fixed, or chosen in the creator as Subbi's sub is?
 - **Calibration.** Bare, or over clothes? Or each, if both are in your terms?
 - **Counting.** Counting strokes by the microphone, on the device with nothing recorded, so the count needs no taps?
-- **Hosting.** As for Subbi: a host whose terms allow adult content.
+- **Hosting.** As for Subbi: a host whose terms allow adult content, for the app and now the relay.
