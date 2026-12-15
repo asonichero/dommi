@@ -1,6 +1,6 @@
 # Dommi: design brief
 
-A companion to [Subbi](https://github.com/asonichero/subbi), turned round. In Subbi you're the Dom and the app plays a sub. In Dommi the app plays the Dom/me, you're the sub, and the rules are about your real life: getting up, checking in, focusing, going to bed. Dommi keeps you to them, sits with you while you work, praises what you keep, and, if you've opted in, gives you real discipline for what you don't: instructed, counted, matched to Subbi's scale and tailored to you.
+A companion to [Subbi](https://github.com/asonichero/subbi), turned round. In Subbi you're the Dom and the app plays a sub. In Dommi the app plays your Dom/me, you're the sub, and the rules are about your real life: getting up, checking in, focusing, going to bed. Your Dom/me keeps you to them, sits with you while you work, praises what you keep, and, if you've opted in, gives you real discipline for what you don't: instructed, counted, matched to Subbi's scale and tailored to you.
 
 This brief records the decisions made so far. The open questions are at the end.
 
@@ -8,37 +8,37 @@ This brief records the decisions made so far. The open questions are at the end.
 
 | Area | Decision |
 |---|---|
-| Dommi | The Dom/me, made in the creator: pronouns, look, style (strict, nurturing, playful or cool, after Subbi's four resistance styles), what you call them and what they call you. Everything they say carries pronoun fills, as Subbi's lines do. |
+| Your Dom/me | Made in the creator, as Subbi's sub is. Dommi is the app's name, not theirs. Any gender: a woman's body or a man's, with pronouns chosen. Their name: one of the suggestions that fit, or one you choose. Their look, their style (strict, nurturing, playful or cool, after Subbi's four resistance styles), what you call them and what they call you. Everything they say carries pronoun fills, as Subbi's lines do. |
 | You | A real adult, the sub. Unseen, as the Dom is in Subbi: your taps are your answers. |
 | Rules | A library of rules about your real life, with times and strictness you set: the morning check-in, a focus block, bedtime, screens off by a time, a tidy space, and more to come. Each tracks its consistency, as in Subbi. Each is a task rule or a conduct rule, which matters when you're ill. |
 | Catching | Subbi's four, turned round: in the act (a focus session left, a check-in missed), evidence (a deadline gone by, a "show me" spot check), confession (the bedtime debrief) and lies (a breach of its own). |
-| Focus | Subbi's focus timer at the centre: Dommi sets a block and sits with you while you do it. |
+| Focus | Subbi's focus timer at the centre: your Dom/me sets a block and sits with you while you do it. |
 | Discipline | Subbi's consequences, weights and fit, unchanged. Real instructed discipline is a feature, opted into in the terms, with your own implements, calibrated to you. |
 | Safety | The traffic lights. No customisable safeword: red is the word. |
-| Memory | Scripted and offline, as Subbi's: an event log with salience that fades, and lines that say it back. Built so a Claude layer could be added later; it would voice Dommi, never decide what happens. |
+| Memory | Scripted and offline, as Subbi's: an event log with salience that fades, and lines that say it back. Built so a Claude layer could be added later; it would voice your Dom/me, never decide what happens. |
 | Platform | An installable web app (PWA), mobile first, no build step. The engine is ported from Subbi as Subbi's was from Thorn, each file saying where it came from. |
 | Time | Real time, on your clock. Away, ill and impaired each pause things, differently (below). |
 | Notifications | Web push through a small relay that knows only when to ping you. Everything else stays on the device. |
 | Content | As in Subbi: clothes may be lowered for discipline and marks are reported. No sexual content. |
 | Audience | An 18+ gate, terms and a privacy note before anything else. |
-| Fail state | Dommi never walks out on you. Repeated misses or reds bring the serious talk, which lowers the bar rather than raising it. |
+| Fail state | Your Dom/me never walks out on you. Repeated misses or reds bring the serious talk, which lowers the bar rather than raising it. |
 
 ## Ground rules
 
 These are fixed parts of the design, not settings.
 
 - **Adults only.** An 18+ gate comes before anything else.
-- **Terms first.** Your first conversation with Dommi is the terms: the rules, what Dommi may give you, your implements and positions, and your limits. Terms can be changed later, and some things only open with trust.
+- **Terms first.** Your first conversation with your Dom/me is the terms: the rules, what they may give you, your implements and positions, and your limits. Terms can be changed later, and some things only open with trust.
 - **The traffic lights, always.** Green, yellow, red. There's no customisable safeword: red is the word, and it's the same for everyone, so it's never forgotten or mistyped.
   - **Red** stops whatever it's said in at once: a session, a corner, a count. Nothing overrides it. It's never held against you, and what it stopped is never owed later.
   - **Yellow** pauses and asks what's wrong, with a way to put it right.
-  - In a session, a red button is always on screen, and Dommi asks your colour every few strokes.
+  - In a session, a red button is always on screen, and your Dom/me asks your colour every few strokes.
   - Out of a session, red is there too: it pauses everything (rules, consequences, notifications) until you say green.
 - **Never when impaired or ill.** No discipline is given while you're impaired or ill.
   - **Impaired**: what's owed waits until you're sober. It isn't let go, so being impaired is never a way out; and the wait adds nothing to it.
   - **Ill**: what was broken because you were ill is forgiven; attitude isn't, and waits until you're well. How long you're ill decides the rest (*When you're ill*, below).
 - **Aftercare always**, after every consequence but a warning.
-- **Never abandoned.** Dommi's warmth for you doesn't drop when you fall short; disappointment is about what you did, and owning up or putting it right clears it.
+- **Never abandoned.** Your Dom/me's warmth for you doesn't drop when you fall short; disappointment is about what you did, and owning up or putting it right clears it.
 - **Private and discreet.** The save stays on the device. Notifications never name an implement or a consequence: the lock screen only ever says something like "You have an appointment."
 
 ## Rules, catching and honesty
@@ -53,21 +53,21 @@ Subbi's world decides when a sub breaks a rule. Dommi can't decide that for you,
 - **Task rules** are things to do: the check-in, a focus block, bedtime, screens off, a tidy space.
 - **Conduct rules** are how you behave: no back-talk, *Tell the truth*, and *Play fair*. They're always in force.
 
-Kept rules are shown, as in Subbi: in the summary when you come back, in Dommi's praise just after one is kept, and in runs said back to you ("Five nights in bed on time. I'm counting.").
+Kept rules are shown, as in Subbi: in the summary when you come back, in your Dom/me's praise just after one is kept, and in runs said back to you ("Five nights in bed on time. I'm counting.").
 
 ## When you're ill
 
-You tell Dommi you're ill (from the check-in, or any time), and Dommi turns to looking after you: have you eaten, had some water, rested. No discipline is given while you're ill. What happens to a breach depends on what rule it broke and how long you're ill:
+You tell your Dom/me you're ill (from the check-in, or any time), and they turn to looking after you: have you eaten, had some water, rested. No discipline is given while you're ill. What happens to a breach depends on what rule it broke and how long you're ill:
 - **A task rule broken while you're ill** is forgiven: it's likely down to being ill. It doesn't go on the list, and it doesn't break a run. In the terms, any task rule can be set to hold even when you're ill.
 - **A conduct rule broken while you're ill** is not: illness is no excuse for attitude. It goes on the list and waits until you're well, and it's answered then, in full.
 - **Owed from before you fell ill**, it waits too, through up to a week of illness. Past a week, it's let go.
-- **Waited longer than a week**, attitude from while you were ill isn't dropped: it's answered with a warning instead. Dommi still names it ("You were rude to me on Tuesday. Ill or not, that's not on.").
+- **Waited longer than a week**, attitude from while you were ill isn't dropped: it's answered with a warning instead. Your Dom/me still names it ("You were rude to me on Tuesday. Ill or not, that's not on.").
 - **Well again** is when you say so, and a readiness check agrees. What's waiting is answered from then.
 - **Saying you're ill when you're not** breaks *Tell the truth*.
 
 ## Focus, together
 
-Subbi's *Together, for a while*, with Dommi in the sub's place. Dommi sets a block (15, 25 or 45 minutes, or an hour) or you ask for one. The screen is kept on (the Screen Wake Lock API). Leaving the app for more than ten seconds ends it, and what you stayed for counts for its share. A focus block that's one of your rules is kept by staying the length, and broken by leaving it.
+Subbi's *Together, for a while*, with your Dom/me in the sub's place. They set a block (15, 25 or 45 minutes, or an hour) or you ask for one. The screen is kept on (the Screen Wake Lock API). Leaving the app for more than ten seconds ends it, and what you stayed for counts for its share. A focus block that's one of your rules is kept by staying the length, and broken by leaving it.
 
 ## Discipline
 
@@ -83,16 +83,16 @@ Lines are typed in the app and checked. Corner time is timed with the phone down
 
 ### Opting in
 
-Instructed discipline is off until you turn it on in the terms. There, as in Subbi, you agree what Dommi may give you, and nothing outside it can be given:
+Instructed discipline is off until you turn it on in the terms. There, as in Subbi, you agree what your Dom/me may give you, and nothing outside it can be given:
 - which consequences (and the spanking as one of them);
 - your implements and your positions (below);
-- bare, if Dommi says so, or always over clothes;
+- bare, if your Dom/me says so, or always over clothes;
 - how far a correction should take you: *make it sting*, *make it real*, or *to the edge*;
 - what's agreed now, and what's agreed for later, once there's trust.
 
 ### Your implements: the run-through
 
-Not everyone has a paddle. At setup Dommi asks what you have, in this order. Anything suggested can be turned down, and is then left out: it's never suggested again unless you add it yourself.
+Not everyone has a paddle. At setup your Dom/me asks what you have, in this order. Anything suggested can be turned down, and is then left out: it's never suggested again unless you add it yourself.
 
 1. **Your hand.** Always there. It's what everything else is measured against.
 2. **Real paddles.** "Do you have any paddles?" For each: wooden, leather (supple or solid), or plastic, and a nickname.
@@ -101,11 +101,11 @@ Not everyone has a paddle. At setup Dommi asks what you have, in this order. Any
 5. **A clothes hanger.** It feels like a cane. Wire or plastic. Wooden ones are refused.
 6. **A belt**, if you have one. Always doubled, with the buckle in your fist.
 
-**Nicknames.** Every paddle has a nickname, so Dommi can name the one it wants ("Fetch Bramble."). Anything else can have one too.
+**Nicknames.** Every paddle has a nickname, so your Dom/me can name the one they want ("Fetch Bramble."). Anything else can have one too.
 
-**Something new.** You can tell Dommi about an implement you've bought at any time, from your implements sheet: what it is, what it's made of, and its nickname. Dommi calibrates it then, or marks it *to calibrate* and asks at your earliest free moment (not during work, not while you're tender, and not while you're impaired or ill). It can't be used until it's calibrated.
+**Something new.** You can tell your Dom/me about an implement you've bought at any time, from your implements sheet: what it is, what it's made of, and its nickname. They calibrate it then, or mark it *to calibrate* and ask at your earliest free moment (not during work, not while you're tender, and not while you're impaired or ill). It can't be used until it's calibrated.
 
-**Retiring one.** A cracked plastic hanger, a splintered brush or board: you can retire anything, at any time, and Dommi asks you to check before an implement's first use each day.
+**Retiring one.** A cracked plastic hanger, a splintered brush or board: you can retire anything, at any time, and your Dom/me asks you to check it before its first use each day.
 
 ### Calibration
 
@@ -134,7 +134,7 @@ What the report gives the engine, in Subbi's terms:
 - **From the start:** anything lighter than, about the same as, or heavier than your hand, with sting under 5.
 - **Once there's trust** (Subbi's paddle gate: a fortnight together, three sessions seen through without red): much heavier.
 - **Once there's more** (Subbi's belt gate: four weeks, six sessions, and a fortnight on from the first): far heavier, or sting 5. The hanger and the belt are usually here.
-- When one's ready, Dommi raises it, and you say yes or not yet. A red with it sends it back to later.
+- When one's ready, your Dom/me raises it, and you say yes or not yet. A red with it sends it back to later.
 
 **Handling, said in the instruction each time:**
 - **The hanger.** Held by the hook, struck with the straight bar along the bottom, never the hook end. A wire one is very stingy and can welt: counts are kept small, and it starts at Light.
@@ -144,18 +144,18 @@ What the report gives the engine, in Subbi's terms:
 
 ### Your positions
 
-Not everyone's sofa arm can be reached or will hold them. At setup Dommi asks which you can use; each can be turned down:
+Not everyone's sofa arm can be reached or will hold them. At setup your Dom/me asks which you can use; each can be turned down:
 - **Over the arm of the sofa**, bent over it, if it holds you.
 - **Kneeling over the sofa**: kneeling on the floor, your chest down on the seat.
 - **Over the bed**: bent over its edge, or kneeling at its side.
 - **Lying flat**, face down, on the sofa or the bed.
 - **Bent over the table**, or **at the worktop** (Subbi's `table` and `worktop`).
 
-Dommi only picks positions you said you have, and only those that leave room for the implement it's chosen: the belt and the hanger need room to swing.
+Your Dom/me only picks positions you said you have, and only those that leave room for the implement they've chosen: the belt and the hanger need room to swing.
 
 ### An instructed session
 
-- **Ready first.** Before any session, Dommi asks:
+- **Ready first.** Before any session, your Dom/me asks:
   - Have you had anything to drink, or taken anything, in the last few hours? Any yes is impaired: it waits.
   - Are you well?
   - What's your colour?
@@ -167,20 +167,20 @@ Dommi only picks positions you said you have, and only those that leave room for
   - **Timed**, for the hand: "Thirty seconds. Steady. Both sides." Paced by Subbi's smack sounds, as a metronome.
   - **Counted**, one at a time: you give it, then tap to count it. A count missed can be called ("That one's again."), but only so many times in a session.
 - **Your colour** is asked every few strokes, and yellow pauses it, with what would put it right: slower, lighter, back to your hand, or a breather. Red ends it.
-- **The end.** Dommi says it's done, then a marks check, then aftercare.
+- **The end.** Your Dom/me says it's done, then a marks check, then aftercare.
 
 ### Tailored to you
 
-- **Your range.** The terms set how far a correction should take you. Dommi picks within that, by what fits, and never past it.
+- **Your range.** The terms set how far a correction should take you. Your Dom/me picks within that, by what fits, and never past it.
 - **Learning.** A yellow lowers what's asked of that implement next time; sessions seen through green slowly raise it. "Not today" sets one aside for the day, as Subbi's subs go off one now and then.
-- **Was that fair?** Out of character after each correction. "Too much" counts as Subbi's *harsh*, and lowers what Dommi gives you for the same again.
+- **Was that fair?** Out of character after each correction. "Too much" counts as Subbi's *harsh*, and lowers what your Dom/me gives you for the same again.
 
 ### Marks and recovery
 
 Subbi's marks model, from what you report:
 - **The marks check.** After a session: none, pink, red, raised, bruised, or the skin broken. A photo is optional, and stays on the device.
 - **Fading.** The model says when they'll have faded and when you'll stop being tender, by the implement's calibration, and aftercare tells you to put cream on.
-- **Tender.** Marks left pink or more (Subbi's 0.25) are tender, and no impact is given while they are: Dommi picks something else from the list, or it waits a day.
+- **Tender.** Marks left pink or more (Subbi's 0.25) are tender, and no impact is given while they are: your Dom/me picks something else from the list, or it waits a day.
 - **Bruised or broken skin** means a longer rest, and a lower ceiling for that implement. Broken skin sets that implement aside until it's healed.
 
 ### Limits on how often, and no snowballing
@@ -192,11 +192,11 @@ Subbi's marks model, from what you report:
 
 ### Aftercare
 
-After every consequence but a warning: water, cream if there are marks, and Dommi answering the way you need: reassuring you, saying why it mattered, or asking how you are (Subbi's three). It learns which helps you.
+After every consequence but a warning: water, cream if there are marks, and your Dom/me answering the way you need: reassuring you, saying why it mattered, or asking how you are (Subbi's three). They learn which helps you.
 
 ## The serious talk
 
-Subbi's sub can end the arrangement. Dommi never does that to you. Instead, repeated misses, yellows or reds, or a list that keeps growing, bring Dommi out of character for a serious talk: what's going on, whether the bar's too high, whether to pause. Put right, it goes on lighter.
+Subbi's sub can end the arrangement. Your Dom/me never does that to you. Instead, repeated misses, yellows or reds, or a list that keeps growing, bring them out of character for a serious talk: what's going on, whether the bar's too high, whether to pause. Put right, it goes on lighter.
 
 ## Notifications
 
@@ -205,10 +205,10 @@ A web app can't alert you while it's closed on its own (Subbi's play notes say s
 - **What it sends.** At each time it sends the id, and no more. Dommi's service worker turns that into the notification on the device, from what's kept there, so the relay never sees what a notification says.
 - **What the lock screen says.** Your choice:
   - neutral ("You have an appointment.");
-  - or Dommi's voice ("Bed. Now.").
+  - or your Dom/me's voice ("Bed. Now.").
   
   Either way it never names an implement or a consequence.
-- **Kept in step.** When your rules or Dommi's plans change, the app sends the relay the next few days' times, in place of the old ones. Away, ill, impaired or red clears them until you're back.
+- **Kept in step.** When your rules or your Dom/me's plans change, the app sends the relay the next few days' times, in place of the old ones. Away, ill, impaired or red clears them until you're back.
 - **On iPhone.** Push only works once Dommi is added to the Home Screen (iOS 16.4 and later). Setup walks you through adding it, and asks to send notifications from a tap, as Safari requires.
 - **Without it.** If push isn't allowed or the relay can't be reached, Dommi still works: it catches up when you open it, as Subbi does.
 - **Forgetting you.** Turning notifications off, or a subscription that stops working, drops it from the relay.
@@ -220,7 +220,8 @@ The relay is small: it stores the schedule, sends at the times, and holds the pu
 What's ported from Subbi, with a header in each file saying so:
 - `js/discipline.js`: the scale, unchanged.
 - `js/memory.js`, `js/talk.js`, `js/rng.js` and `js/save.js`.
-- The line packs (`js/lines.js`), rewritten for Dommi to you.
+- The line packs (`js/lines.js`), rewritten for your Dom/me speaking to you.
+- The creator (`js/ui/creator.js`), for your Dom/me.
 - The marks and warm-up from `js/correction.js`, without the scene.
 - The focus timer and wake lock from `js/ui/app.js`.
 - `js/ui/pix.js`, `js/ui/figure.js` and `js/ui/sound.js`.
@@ -232,7 +233,6 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Dommi's name.** Fixed, or chosen in the creator as Subbi's sub is?
 - **Calibration.** Bare, or over clothes? Or each, if both are in your terms?
 - **Counting.** Counting strokes by the microphone, on the device with nothing recorded, so the count needs no taps?
 - **Hosting.** As for Subbi: a host whose terms allow adult content, for the app and now the relay.
