@@ -215,7 +215,6 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Ill, for how long.** A week is the line: past it, what was owed from before is let go, and attitude from while you were ill becomes a warning. Is a week right?
 - **Notifications.** Web push through a small relay (it needs a host), or a native wrapper with local notifications (no server, but app store review)?
 - **Dommi's name.** Fixed, or chosen in the creator as Subbi's sub is?
 - **Calibration.** Bare, or over clothes? Or each, if both are in your terms?
