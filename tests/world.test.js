@@ -289,3 +289,18 @@ test('back-talk adds to what you were told: the same, and no less of it', () => 
     }
   }
 });
+
+test('a backup restored picks up from now: nothing caught for the time in between', () => {
+  const S = world(); World.advance(S, T(14, 8));
+  World.focusStart(S, T(14, 8), 25);
+  World.away(S, T(14, 8), T(15, 8));
+  const R = Save.fromJSON(Save.toJSON(S));
+  World.resume(R, T(24, 12));
+  assert.equal(R.clock.t, T(24, 12));
+  assert.equal(R.focus, null);
+  assert.equal(R.states.away, null, 'an absence that ended in between has ended');
+  World.advance(R, T(24, 12, 30));
+  assert.equal(World.owedAll(R).length, 0, 'the ten days in between weren’t caught');
+  World.advance(R, T(25, 12));
+  assert.ok(owedRules(R).includes('checkin:missed'), 'from today, it carries on');
+});

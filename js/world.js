@@ -449,11 +449,22 @@ function run(S, now) {
   const last = S.breaches.filter(b => b.status !== 'forgiven' && !b.playful).reduce((m, b) => Math.max(m, b.t), S.made);
   return Math.floor((now - last) / DAY);
 }
+// (a save restored from a backup picks up from now: the time in between wasn't lived here, so nothing is caught for it. An absence that's
+// ended since has ended, and a focus block or corner left running in it is let go, uncounted)
+function resume(S, now) {
+  if (S.clock.t < now) S.clock.t = now;
+  const A = S.states.away; if (A && A.until != null && A.until <= now) S.states.away = null;
+  S.focus = null;
+  if (S.due) { delete S.due.cornerAt; delete S.due.cornerSeen; }
+  S.news = [];
+  talkCheck(S, now);
+  return S;
+}
 const takeNews = S => { const n = S.news; S.news = []; return n; };
 
 const api = { V, LAPSE, ILL_WEEK, RED_REST, GATES, create, advance, today, rec, breach, checkIn, bed, debrief, ownUp, focusStart, focusEnd,
   owed, owedAll, waiting, sevOf, edge, impactOk, tierOk, gateReady, raise, decide, respond, readiness, given, redStop, noteRed, cornerLeft, approach, aftercare, fair,
-  marks, cream, healed, drop, ill, well, impaired, sober, red, green, away, back, addImpl, calibrated, retire, notToday, talkDue, talk, run, news: takeNews };
+  marks, cream, healed, drop, ill, well, impaired, sober, red, green, away, back, addImpl, calibrated, retire, notToday, talkDue, talk, run, resume, news: takeNews };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.World = api;
 })(typeof window !== 'undefined' ? window : globalThis);

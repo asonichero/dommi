@@ -9,9 +9,16 @@
 const { h, mount, portrait } = root.View;
 const Dom = root.Dom, Impl = root.Impl, Rules = root.Rules, Discipline = root.Discipline;
 
-function gate(next) {
+// (the gate. Restoring a backup is offered here too, before anyone's made: on a new phone, say)
+function gate(next, restore) {
   let ok = false;
   const go = h('button', { class: 'btn go big wide', disabled: true, onclick: next }, 'Enter');
+  const err = h('div', { class: 'err' });
+  const file = h('input', { type: 'file', accept: '.json,application/json', class: 'hide', onchange: async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { restore(root.Save.fromJSON(await f.text())); } catch (x) { err.textContent = x.message; }
+  } });
+  const back = h('button', { class: 'btn wide', disabled: true, onclick: () => file.click() }, 'Restore from a backup');
   return h('div', { class: 'screen scroll' }, h('div', { class: 'page' },
     h('h1', { class: 'title' }, 'Dommi'),
     h('p', { class: 'lede' }, 'A Dom/me who keeps you to your rules, sits with you while you focus, and corrects you when you don’t.'),
@@ -20,9 +27,11 @@ function gate(next) {
       h('p', {}, 'Dommi has adult themes, and if you opt in, instructed discipline you carry out yourself. It isn’t sexual.'),
       h('p', {}, 'Everything stays on this device. Nothing is sent anywhere.'),
       h('label', { class: 'li', style: { cursor: 'pointer' } },
-        h('button', { class: 'check', onclick: e => { ok = !ok; e.currentTarget.classList.toggle('on', ok); go.disabled = !ok; } }),
+        h('button', { class: 'check', onclick: e => { ok = !ok; e.currentTarget.classList.toggle('on', ok); go.disabled = back.disabled = !ok; } }),
         h('span', { class: 'grow' }, 'I’m 18 or over, and I want to go on.')),
-      go)));
+      go),
+    restore ? h('div', { class: 'panel stack' }, h('h2', {}, 'Been here before?'),
+      h('p', {}, 'Restore a backup you saved, and carry on where you left off.'), back, err, file) : null));
 }
 
 // ── The creator ──
@@ -182,7 +191,8 @@ function implsRun(Tm, re) {
     implForm({ kind: Q.kind, addLabel: 'Yes, add it', add: I => { Tm.impls.push(I); next(); }, leave, leaveLabel: Q.kind === 'belt' ? 'No belt, or leave it out' : 'Leave it out' }));
 }
 
-// (o.skipGate: from the creator, when you're starting again with someone new. o.dom: from the terms, starting again with the same Dom/me)
+// (o.skipGate: from the creator, when you're starting again with someone new. o.dom: from the terms, starting again with the same Dom/me.
+// o.restore(S): a backup restored from the gate, in place of making anyone)
 function start(done, o) {
   o = o || {};
   const D = o.dom, first = D ? 4 : o.skipGate ? 1 : 0;
@@ -194,7 +204,7 @@ function start(done, o) {
   const go = step => {
     step = Math.max(first, step);
     const back = s => (step > first ? s : null);
-    if (step === 0) return mount(gate(() => go(1)));
+    if (step === 0) return mount(gate(() => go(1), o.restore));
     if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), back(() => go(step - 1))), 'creator' + step);
     const dom = Dom.create(C);
     let i = step - 4;

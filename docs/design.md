@@ -249,7 +249,7 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 - Being told, with yes, attitude (added to the same sitting), refusing or red. Everything owed answered together, a charge at a time. Lines, the corner, an extra focus block, an early night, and an instructed spanking: readiness, the warm-up, the count, your colour, yellow and what puts it right, red.
 - Calibration, each way agreed. Marks and cream. Aftercare that learns what helps, and "was that fair?" that learns the scale.
 - The serious talk; trust gates raised with your yes. Starting again as a goodbye: from scratch with them, or someone new.
-- Your rules, terms, implements and positions from the menu. Backup and restore. Works offline, and installs to the home screen.
+- Your rules, terms, implements and positions from the menu. Backup and restore: from the menu, or from the first screen, before you've made anyone (on a new phone, say). A restore picks up from now: the time in between wasn't lived here, so nothing is caught for it. Works offline, and installs to the home screen.
 
 **Next:**
 - Notifications through the web push relay, once hosting is decided.

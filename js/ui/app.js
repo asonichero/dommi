@@ -698,7 +698,7 @@ function saveSheet() {
     try {
       const T = Save.fromJSON(await f.text());
       close();
-      run(async () => { const a = await ask(`Restore this backup? It replaces everything here, with ${T.dom.name}.`, [{ label: 'Restore it', value: true, cls: 'go' }, { label: 'Keep what’s here', value: false }], 'calm'); if (a) { S = T; save(); said.length = 0; idle = null; toast('Restored.'); } });
+      run(async () => { const a = await ask(`Restore this backup? It replaces everything here, with ${T.dom.name}.`, [{ label: 'Restore it', value: true, cls: 'go' }, { label: 'Keep what’s here', value: false }], 'calm'); if (a) { stopTimer(); wake(false); S = World.resume(T, now()); save(); said.length = 0; idle = null; screen = 'home'; toast('Restored.'); } });
     } catch (err) { toast(err.message); }
   } });
   const close = sheet('Back up or restore', h('div', { class: 'stack' },
@@ -731,6 +731,15 @@ async function startAgain() {
   stopTimer(); wake(false); Talk.close();
   store.clear(); S = null; screen = 'setup'; said.length = 0; idle = null;
   root.Setup.start(begin, a === 'same' ? { dom } : { skipGate: true });
+}
+// (a backup restored before anyone was made: as it was, from now)
+function restored(T) {
+  S = World.resume(T, now()); save(); said.length = 0; idle = null; screen = 'home';
+  home();
+  run(async () => {
+    await tellText(`There you are, ${S.dom.pet}. Everything’s as you left it.`, 'soft');
+    await tellText('Nothing’s caught for the time in between. We carry on from today.', 'calm');
+  });
 }
 // (the terms agreed: a new start)
 function begin(made) {
@@ -793,7 +802,7 @@ function boot() {
   store = Save.store();
   try { S = store.load(); } catch (e) { S = null; toast(e.message); }
   setInterval(tick, 30e3);
-  if (!S) { screen = 'setup'; return root.Setup.start(begin); }
+  if (!S) { screen = 'setup'; return root.Setup.start(begin, { restore: restored }); }
   World.advance(S, now()); recover(); drain(); save();
   if (S.focus) focusScreen(); else home();
 }
