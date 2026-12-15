@@ -10,7 +10,7 @@ This brief records the decisions made so far. The open questions are at the end.
 |---|---|
 | Dommi | The Dom/me, made in the creator: pronouns, look, style (strict, nurturing, playful or cool, after Subbi's four resistance styles), what you call them and what they call you. Everything they say carries pronoun fills, as Subbi's lines do. |
 | You | A real adult, the sub. Unseen, as the Dom is in Subbi: your taps are your answers. |
-| Rules | A library of rules about your real life, with times and strictness you set: the morning check-in, a focus block, bedtime, screens off by a time, a tidy space, and more to come. Each tracks its consistency, as in Subbi. |
+| Rules | A library of rules about your real life, with times and strictness you set: the morning check-in, a focus block, bedtime, screens off by a time, a tidy space, and more to come. Each tracks its consistency, as in Subbi. Each is a task rule or a conduct rule, which matters when you're ill. |
 | Catching | Subbi's four, turned round: in the act (a focus session left, a check-in missed), evidence (a deadline gone by, a "show me" spot check), confession (the bedtime debrief) and lies (a breach of its own). |
 | Focus | Subbi's focus timer at the centre: Dommi sets a block and sits with you while you do it. |
 | Discipline | Subbi's consequences, weights and fit, unchanged. Real instructed discipline is a feature, opted into in the terms, with your own implements, calibrated to you. |
@@ -36,7 +36,7 @@ These are fixed parts of the design, not settings.
   - Out of a session, red is there too: it pauses everything (rules, consequences, notifications) until you say green.
 - **Never when impaired or ill.** No discipline is given while you're impaired or ill.
   - **Impaired**: what's owed waits until you're sober. It isn't let go, so being impaired is never a way out; and the wait adds nothing to it.
-  - **Ill**: rules pause, and what's owed is let go.
+  - **Ill**: what was broken because you were ill is forgiven; attitude isn't, and waits until you're well. How long you're ill decides the rest (*When you're ill*, below).
 - **Aftercare always**, after every consequence but a warning.
 - **Never abandoned.** Dommi's warmth for you doesn't drop when you fall short; disappointment is about what you did, and owning up or putting it right clears it.
 - **Private and discreet.** The save stays on the device. Notifications never name an implement or a consequence: the lock screen only ever says something like "You have an appointment."
@@ -49,7 +49,21 @@ Subbi's world decides when a sub breaks a rule. Dommi can't decide that for you,
 - **Confession.** The bedtime debrief: "Anything to tell me about today?" Owned up when asked, a breach is lighter (−0.3); owned up unprompted, lighter still (−0.5), as in Subbi.
 - **Lies.** Saying there was nothing, and then it shows, is a breach of *Tell the truth*. So is saying you did a consequence you didn't. Owning up is always the cheaper way.
 
+**Task rules and conduct rules.** Every rule is one or the other:
+- **Task rules** are things to do: the check-in, a focus block, bedtime, screens off, a tidy space.
+- **Conduct rules** are how you behave: no back-talk, *Tell the truth*, and *Play fair*. They're always in force.
+
 Kept rules are shown, as in Subbi: in the summary when you come back, in Dommi's praise just after one is kept, and in runs said back to you ("Five nights in bed on time. I'm counting.").
+
+## When you're ill
+
+You tell Dommi you're ill (from the check-in, or any time), and Dommi turns to looking after you: have you eaten, had some water, rested. No discipline is given while you're ill. What happens to a breach depends on what rule it broke and how long you're ill:
+- **A task rule broken while you're ill** is forgiven: it's likely down to being ill. It doesn't go on the list, and it doesn't break a run. In the terms, any task rule can be set to hold even when you're ill.
+- **A conduct rule broken while you're ill** is not: illness is no excuse for attitude. It goes on the list and waits until you're well, and it's answered then, in full.
+- **Owed from before you fell ill**, it waits too, through up to a week of illness. Past a week, it's let go.
+- **Waited longer than a week**, attitude from while you were ill isn't dropped: it's answered with a warning instead. Dommi still names it ("You were rude to me on Tuesday. Ill or not, that's not on.").
+- **Well again** is when you say so, and a readiness check agrees. What's waiting is answered from then.
+- **Saying you're ill when you're not** breaks *Tell the truth*.
 
 ## Focus, together
 
@@ -173,7 +187,7 @@ Subbi's marks model, from what you report:
 
 - One impact session a day, at most.
 - None within a day of a red.
-- What's owed never piles up. Anything unanswered after a few days lapses, or becomes something lighter. Waiting while impaired doesn't count towards this.
+- What's owed never piles up. Anything unanswered after a few days lapses, or becomes something lighter. Waiting while impaired or ill doesn't count towards this: that has rules of its own (above).
 - Asking for one, to set guilt down (Thorn's guilt reason), is honoured when your colour is green. From a bad place, it's care and a talk instead.
 
 ### Aftercare
@@ -201,7 +215,7 @@ The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks:
 
 ## Open questions
 
-- **Ill.** I've read "offences wait" as for impaired only: ill, what's owed is let go. Should it wait too?
+- **Ill, for how long.** A week is the line: past it, what was owed from before is let go, and attitude from while you were ill becomes a warning. Is a week right?
 - **Notifications.** Web push through a small relay (it needs a host), or a native wrapper with local notifications (no server, but app store review)?
 - **Dommi's name.** Fixed, or chosen in the creator as Subbi's sub is?
 - **Calibration.** Bare, or over clothes? Or each, if both are in your terms?
