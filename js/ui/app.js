@@ -730,9 +730,9 @@ async function startAgain() {
   const dom = S.dom;
   stopTimer(); wake(false); Talk.close();
   store.clear(); S = null; screen = 'setup'; said.length = 0; idle = null;
-  root.Setup.start(begin, a === 'same' ? { dom } : { skipGate: true });
+  root.Setup.start(begin, a === 'same' ? { dom } : { skipGate: true, restore: restored });
 }
-// (a backup restored before anyone was made: as it was, from now)
+// (a backup restored before anyone was made, or in place of someone new: as it was, from now)
 function restored(T) {
   S = World.resume(T, now()); save(); said.length = 0; idle = null; screen = 'home';
   home();

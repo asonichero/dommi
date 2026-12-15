@@ -9,16 +9,24 @@
 const { h, mount, portrait } = root.View;
 const Dom = root.Dom, Impl = root.Impl, Rules = root.Rules, Discipline = root.Discipline;
 
-// (the gate. Restoring a backup is offered here too, before anyone's made: on a new phone, say)
-function gate(next, restore) {
-  let ok = false;
-  const go = h('button', { class: 'btn go big wide', disabled: true, onclick: next }, 'Enter');
+// (restoring a backup, in place of making anyone: offered at the gate (on a new phone, say), and on the creator's first page when
+// you're starting again with someone new)
+function restorer(restore, title, enabled) {
   const err = h('div', { class: 'err' });
   const file = h('input', { type: 'file', accept: '.json,application/json', class: 'hide', onchange: async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try { restore(root.Save.fromJSON(await f.text())); } catch (x) { err.textContent = x.message; }
   } });
-  const back = h('button', { class: 'btn wide', disabled: true, onclick: () => file.click() }, 'Restore from a backup');
+  const button = h('button', { class: 'btn wide', disabled: !enabled, onclick: () => file.click() }, 'Restore from a backup');
+  return { button, panel: h('div', { class: 'panel stack' }, h('h2', {}, title),
+    h('p', {}, 'Restore a backup you saved, and carry on where you left off.'), button, err, file) };
+}
+
+// (the gate)
+function gate(next, restore) {
+  let ok = false;
+  const go = h('button', { class: 'btn go big wide', disabled: true, onclick: next }, 'Enter');
+  const R = restore ? restorer(restore, 'Been here before?', false) : null;
   return h('div', { class: 'screen scroll' }, h('div', { class: 'page' },
     h('h1', { class: 'title' }, 'Dommi'),
     h('p', { class: 'lede' }, 'A Dom/me who keeps you to your rules, sits with you while you focus, and corrects you when you don’t.'),
@@ -27,21 +35,20 @@ function gate(next, restore) {
       h('p', {}, 'Dommi has adult themes, and if you opt in, instructed discipline you carry out yourself. It isn’t sexual.'),
       h('p', {}, 'Everything stays on this device. Nothing is sent anywhere.'),
       h('label', { class: 'li', style: { cursor: 'pointer' } },
-        h('button', { class: 'check', onclick: e => { ok = !ok; e.currentTarget.classList.toggle('on', ok); go.disabled = back.disabled = !ok; } }),
+        h('button', { class: 'check', onclick: e => { ok = !ok; e.currentTarget.classList.toggle('on', ok); go.disabled = !ok; if (R) R.button.disabled = !ok; } }),
         h('span', { class: 'grow' }, 'I’m 18 or over, and I want to go on.')),
       go),
-    restore ? h('div', { class: 'panel stack' }, h('h2', {}, 'Been here before?'),
-      h('p', {}, 'Restore a backup you saved, and carry on where you left off.'), back, err, file) : null));
+    R ? R.panel : null));
 }
 
 // ── The creator ──
-function creator(C, step, next, back) {
+function creator(C, step, next, back, restore) {
   const steps = h('div', { class: 'steps' }, [1, 2, 3].map(i => h('i', { class: i <= step ? 'on' : '' })));
   const cv = h('canvas', { width: 48, height: 48 });
   const draw = () => portrait(cv, Dom.create(C), step === 3 ? 'smug' : 'neutral');
   const err = h('div', { class: 'err' });
   let body;
-  const reRender = () => mount(creator(C, step, next, back), 'creator' + step);
+  const reRender = () => mount(creator(C, step, next, back, restore), 'creator' + step);
   if (step === 1) {
     const names = Dom.suggest(C.gender, C.seed, 4);
     const nameIn = h('input', { type: 'text', value: C.name || '', maxlength: 24, placeholder: 'Or a name of your own', oninput: e => { C.name = e.target.value; } });
@@ -85,6 +92,7 @@ function creator(C, step, next, back) {
   return h('div', { class: 'screen scroll' }, h('div', { class: 'page' },
     h('h1', { class: 'title' }, 'Your Dom/me'), steps,
     h('div', { class: 'panel' }, body),
+    restore && step === 1 ? restorer(restore, 'Have a backup?', true).panel : null,
     err,
     h('div', { class: 'foot' }, back ? h('button', { class: 'btn', onclick: back }, 'Back') : h('span'), h('button', { class: 'btn go', onclick: () => { const e = ok(); if (e) err.textContent = e; else next(); } }, 'Next'))));
 }
@@ -192,7 +200,7 @@ function implsRun(Tm, re) {
 }
 
 // (o.skipGate: from the creator, when you're starting again with someone new. o.dom: from the terms, starting again with the same Dom/me.
-// o.restore(S): a backup restored from the gate, in place of making anyone)
+// o.restore(S): a backup restored in place of making anyone, offered on the first page there is: the gate, or the creator's first)
 function start(done, o) {
   o = o || {};
   const D = o.dom, first = D ? 4 : o.skipGate ? 1 : 0;
@@ -205,7 +213,7 @@ function start(done, o) {
     step = Math.max(first, step);
     const back = s => (step > first ? s : null);
     if (step === 0) return mount(gate(() => go(1), o.restore));
-    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), back(() => go(step - 1))), 'creator' + step);
+    if (step >= 1 && step <= 3) return mount(creator(C, step, () => go(step + 1), back(() => go(step - 1)), first === 1 ? o.restore : null), 'creator' + step);
     const dom = Dom.create(C);
     let i = step - 4;
     const skip = k => !Tm.allow.spanking && ['how', 'impls', 'positions'].includes(STEPS[k]);
