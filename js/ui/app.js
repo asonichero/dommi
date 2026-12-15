@@ -432,7 +432,7 @@ async function cornerDone(minutes, left) {
 // ── An instructed session ──
 function instruction(I, P, o) {
   const kv = [['Position', Impl.POSITIONS[P.position] ? Impl.POSITIONS[P.position].say : 'As you’re comfortable.'], ['Where', Impl.AREAS[P.area] ? Impl.AREAS[P.area].say : Impl.AREAS.cheek.say],
-    ['How', P.bare ? 'Trousers or skirt off, underwear down. Bare.' : 'Trousers or skirt off. Over your underwear.']];
+    ['How', P.bare ? 'Bottoms out of the way, underwear down. Bare.' : 'Bottoms out of the way. Over your underwear.']];
   if (o && o.strokes) kv.push(['Then', `${P.strokes} with ${implThe(I)}, ${Impl.STRENGTHS[P.strength].label.toLowerCase()}`]);
   const H = Impl.handling(I);
   return h('div', { class: 'card2 panel instr' }, h('b', {}, cap(implThe(I))), h('div', { class: 'kv' }, kv.map(([k, v]) => [h('span', {}, k), h('span', {}, v)])), H ? h('div', { class: 'handling' }, H) : null);

@@ -132,7 +132,7 @@ function terms(Tm, dom, i, next, back) {
     body = [say('How it’s given, and how far it goes.'),
       h('div', { class: 'panel' }, h('h2', {}, 'Bare, or over your underwear'),
         segOf([['ifSaid', 'Bare, if I say so'], ['under', 'Always over underwear']], Tm.way, k => { Tm.way = k; }),
-        h('p', { class: 'note', style: { marginTop: 'calc(var(--u) * 4)' } }, 'Trousers or a skirt always come off, so it’s one layer or none. Your upper thighs are bare either way, so they’re only used if bare is agreed.')),
+        h('p', { class: 'note', style: { marginTop: 'calc(var(--u) * 4)' } }, 'Bottoms are always out of the way, so it’s one layer or none. Your upper thighs are bare either way, so they’re only used if bare is agreed.')),
       h('div', { class: 'panel' }, h('h2', {}, 'How far a correction should take you'),
         segOf(Object.entries(Discipline.RANGE).map(([k, R]) => [k, R.label]), Tm.range, k => { Tm.range = k; }),
         h('p', { class: 'note', style: { marginTop: 'calc(var(--u) * 4)' } }, 'I’ll learn what that means for you from your colours, and never go past it.')),

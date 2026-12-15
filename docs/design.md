@@ -86,7 +86,7 @@ Lines are typed in the app and checked. Corner time is timed with the phone down
 Instructed discipline is off until you turn it on in the terms. There, as in Subbi, you agree what your Dom/me may give you, and nothing outside it can be given:
 - which consequences (and the spanking as one of them);
 - your implements and your positions (below);
-- bare, if your Dom/me says so, or always over your underwear. Trousers or a skirt always come off, so there's only ever one layer, or none;
+- bare, if your Dom/me says so, or always over your underwear. Bottoms are always out of the way, so there's only ever one layer, or none;
 - how far a correction should take you: *make it sting*, *make it real*, or *to the edge*;
 - what's agreed now, and what's agreed for later, once there's trust.
 
@@ -165,7 +165,7 @@ Your Dom/me only picks positions you said you have, and only those that leave ro
   - What's your colour?
   - Are you somewhere private, with time to yourself?
   - And Dommi already knows if you're still tender (below).
-- **The instruction.** The implement (by nickname), the position, bare or over your underwear, the area (cheek, sit spot or upper thighs), how many, and how hard. "Bramble. Trousers off, and those down. Kneeling over the sofa. Twelve, counted, Firm. Tell me when you're in position."
+- **The instruction.** The implement (by nickname), the position, bare or over your underwear, the area (cheek, sit spot or upper thighs), how many, and how hard. "Bramble. Bottoms out of the way, underwear down. Kneeling over the sofa. Twelve, counted, Firm. Tell me when you're in position."
 - **Warm up first, always**, with your hand. Subbi's warm-up: Steady and Firm from the start; the brush from halfway warm; much heavier, from three-quarters.
 - **Two ways it's given:**
   - **Timed**, for the hand: "Thirty seconds. Steady. Both sides." Paced by Subbi's smack sounds, as a metronome.
