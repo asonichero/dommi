@@ -3,8 +3,8 @@
 // nickname, so your Dom/me can name the one they want. Anything bought later is added, and calibrated then or at your earliest free moment;
 // it can't be used till it is.
 //
-// Calibration is against your hand at Firm: bare, if bare is in your terms, else over your underwear. You report sting and thud (1 to 5) and
-// weight against your hand, each way your terms allow. That gives the engine Subbi's numbers: how much a stroke weighs against a hand smack
+// Calibration is against your hand at Firm, given the same way as the test: over underwear for the over-underwear test, bare for the bare
+// one. You report sting and thud (1 to 5) and weight against your hand, each way your terms allow. That gives the engine Subbi's numbers: how much a stroke weighs against a hand smack
 // (Subbi's COUNTED), what the implement adds to a spanking's weight (Subbi's IMPL), how much your underwear takes off (in place of Subbi's
 // fixed CUSHION), how marks fade, and which of Subbi's trust gates it sits behind.
 //
@@ -81,12 +81,15 @@ function calibrate(I, way, rep, t) {
 }
 // (calibrated each way your terms allow: then it's ready)
 const ready = (I, ways) => I.kind === 'hand' || (ways || []).every(w => I.cal[w]);
-// (how much one stroke weighs against the reference (your hand at Firm, bare if bare is agreed). Your hand over underwear is Subbi's 0.88,
-// unless over underwear is all that's agreed: then it's the reference)
+// (how much one stroke weighs against the reference: your bare hand at Firm if bare is agreed, otherwise your hand over underwear. Your hand
+// over underwear is Subbi's 0.88 of your bare hand, so an implement reported against your hand over underwear is scaled by that, and what
+// underwear takes off is measured for each implement)
+const HAND_UNDER = 0.88;
 function factor(I, way, ways) {
-  if (I.kind === 'hand') return way === 'under' && (ways || []).includes('bare') ? 0.88 : 1;
+  const under = way === 'under' && (ways || []).includes('bare') ? HAND_UNDER : 1;
+  if (I.kind === 'hand') return under;
   const c = I.cal[way] || I.cal.bare || I.cal.under;
-  return c ? WEIGHTS[c.weight].k : 1;
+  return c ? WEIGHTS[c.weight].k * (c === I.cal.under ? under : 1) : 1;
 }
 const most = (I, f) => Math.max(0, ...Object.values(I.cal).map(f));
 const sting = I => (I.kind === 'hand' ? 2 : most(I, c => c.sting) || 3);
@@ -105,7 +108,7 @@ const areas = I => Object.keys(AREAS).filter(a => !(KINDS[I.kind].narrow && a ==
 // (the positions you have that suit it: one that needs room to swing, not lying flat)
 const positions = (I, have) => Object.keys(POSITIONS).filter(p => (have || {})[p] && !(KINDS[I.kind].swing && POSITIONS[p].flat));
 
-const api = { KINDS, RUN, WEIGHTS, STRENGTHS, POSITIONS, AREAS, make, hand, refuse, name, handling, calibrate, ready, factor, sting, thud, heaviest, add, tier,
+const api = { KINDS, RUN, WEIGHTS, HAND_UNDER, STRENGTHS, POSITIONS, AREAS, make, hand, refuse, name, handling, calibrate, ready, factor, sting, thud, heaviest, add, tier,
   fadeK, countCap, askEvery, warmRuns, areas, positions };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.Impl = api;

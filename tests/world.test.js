@@ -227,3 +227,24 @@ test('the save: round trip, and refused unless it’s an adult’s Dommi save', 
   const st = Save.store(null, 'test');
   st.save(S); assert.equal(st.load().dom.name, 'Eleanor');
 });
+
+test('a red in a calibration: no impact for a day, and nothing owed is touched', () => {
+  const S = world(); World.advance(S, T(15, 12));
+  const D = World.decide(S, T(15, 12));
+  assert.ok(D);
+  World.noteRed(S, T(15, 12, 5));
+  assert.equal(S.due, D);
+  assert.equal(World.impactOk(S, T(15, 13)), 'red');
+  assert.equal(World.impactOk(S, T(16, 13)), null);
+});
+
+test('going away for a while: nothing is caught, and you’re back when it ends', () => {
+  const S = world(); World.advance(S, T(14, 7));
+  World.away(S, T(14, 7), T(16, 7));
+  World.advance(S, T(15, 23));
+  assert.ok(S.states.away);
+  assert.equal(World.owedAll(S).length, 0);
+  World.advance(S, T(16, 12));
+  assert.equal(S.states.away, null);
+  assert.ok(owedRules(S).includes('checkin:missed'));
+});

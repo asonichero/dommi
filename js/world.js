@@ -289,7 +289,7 @@ function given(S, now, res) {
 // (red, in a session or a consequence: it stops, and what it stopped is never owed later. A trust gate it was behind goes back to later)
 function redStop(S, now, res) {
   const D = S.due;
-  S.limits.lastRed = now; S.trust.reds.push(now); S.trust.reds = S.trust.reds.filter(x => now - x < 30 * DAY);
+  noteRed(S, now, false);
   if (res && D && D.plan.kind === 'spanking') {
     S.limits.lastImpact = now;
     const I = S.impls.find(x => x.id === D.plan.params.impl), g = I ? Impl.tier(I) : 0;
@@ -298,6 +298,11 @@ function redStop(S, now, res) {
   }
   Memory.add(S.memory, now, 'red', {}, 0.7);
   if (D) closeDue(S, now, 'red', 0);
+}
+// (a red anywhere else that isn't a pause, in a calibration: no impact for a day after it, and it counts towards the serious talk)
+function noteRed(S, now, log) {
+  S.limits.lastRed = now; S.trust.reds.push(now); S.trust.reds = S.trust.reds.filter(x => now - x < 30 * DAY);
+  if (log !== false) Memory.add(S.memory, now, 'red', {}, 0.7);
 }
 // (what a session teaches: red and too much lower your edge; too hard or not that one lowers that implement's ceiling; seen through green
 // raises it, a step for every three)
@@ -347,8 +352,8 @@ function fair(S, now, answer) {
   S.due = null;
 }
 // ── Your marks ──
-function marks(S, now, level) {
-  const D = S.due, I = D && D.plan.kind === 'spanking' ? S.impls.find(x => x.id === D.plan.params.impl) : null;
+function marks(S, now, level, implId) {
+  const D = S.due, id = implId || (D && D.plan.kind === 'spanking' ? D.plan.params.impl : null), I = id ? S.impls.find(x => x.id === id) : null;
   S.marks = Marks.report(level, now, { fadeK: I ? Impl.fadeK(I) * (I.fadeAdj || 1) : 1 });
   if (S.marks.broken && I) I.setAside = true;
   if ((level === 'bruised' || level === 'broken') && I) I.ceiling = Math.max(0, I.ceiling - 1);
@@ -375,7 +380,7 @@ function impaired(S, now) { if (!S.states.impaired) S.states.impaired = { since:
 function sober(S, now) { S.states.impaired = null; }
 function red(S, now) { if (!S.states.red) { S.states.red = { since: now }; S.limits.lastRed = now; S.trust.reds.push(now); Memory.add(S.memory, now, 'red', { paused: true }, 0.6); } if (S.focus) focusEnd(S, now); drop(S); }
 function green(S, now) { S.states.red = null; }
-function away(S, now) { if (!S.states.away) S.states.away = { since: now }; }
+function away(S, now, until) { if (!S.states.away) S.states.away = { since: now }; if (until != null) S.states.away.until = until; }
 function back(S, now) { S.states.away = null; }
 // ── Implements ──
 function addImpl(S, now, I) { I.added = now; S.impls.push(I); Memory.add(S.memory, now, 'impl', { kind: I.kind }, 0.3); return I; }
@@ -420,7 +425,7 @@ function run(S, now) {
 const takeNews = S => { const n = S.news; S.news = []; return n; };
 
 const api = { V, LAPSE, ILL_WEEK, RED_REST, GATES, create, advance, today, rec, breach, checkIn, bed, debrief, ownUp, focusStart, focusEnd,
-  owed, owedAll, waiting, sevOf, edge, impactOk, tierOk, gateReady, raise, decide, respond, readiness, given, redStop, cornerLeft, approach, aftercare, fair,
+  owed, owedAll, waiting, sevOf, edge, impactOk, tierOk, gateReady, raise, decide, respond, readiness, given, redStop, noteRed, cornerLeft, approach, aftercare, fair,
   marks, cream, healed, drop, ill, well, impaired, sober, red, green, away, back, addImpl, calibrated, retire, notToday, talkDue, talk, run, news: takeNews };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.World = api;

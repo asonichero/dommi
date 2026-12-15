@@ -115,7 +115,7 @@ Every implement is calibrated before it's used, and can be calibrated again when
 
 A test:
 1. **Warm up** with your hand.
-2. **The reference:** three with your hand at Firm, the same way (bare or over underwear).
+2. **The reference:** three with your hand at Firm, the same way (bare or over underwear). Your bare hand is the yardstick when bare is agreed, and your hand over underwear counts as Subbi's 0.88 of it, so a report against your hand over underwear is scaled to match.
 3. **The implement:** three at Light, then three at Firm, on the same spot.
 4. **Your report:**
    - **Sting**, 1 to 5: sharp and on the surface.
@@ -221,19 +221,35 @@ The relay is small: it stores the schedule, sends at the times, and holds the pu
 
 ## Building it
 
-What's ported from Subbi, with a header in each file saying so:
-- `js/discipline.js`: the scale, unchanged.
-- `js/memory.js`, `js/talk.js`, `js/rng.js` and `js/save.js`.
-- The line packs (`js/lines.js`), rewritten for your Dom/me speaking to you.
-- The creator (`js/ui/creator.js`), for your Dom/me.
-- The marks and warm-up from `js/correction.js`, without the scene.
-- The focus timer and wake lock from `js/ui/app.js`.
-- `js/ui/pix.js`, `js/ui/figure.js` and `js/ui/sound.js`.
+A no-build PWA, like Subbi: plain scripts, each a global in the browser and a module in Node, tested with `node --test`.
 
-The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks: diligent, flaky, all-or-nothing, overwhelmed, a fibber, each with their own tolerance and healing. It checks that:
-- nothing is given on tender skin or above the ceiling;
-- nothing is given while impaired or ill;
+Ported from Subbi, each with a line at the top saying so:
+- unchanged: `js/rng.js`, `js/memory.js`, `js/talk.js`, `js/ui/pix.js`, `js/ui/figure.js`, `js/ui/sound.js` (its storage key aside), `tools/png.js` and the pixel font;
+- after Subbi, turned round: the scale (`js/discipline.js`), the rules (`js/rules.js`), the line packs (`js/lines.js`), the marks (`js/marks.js`), the correction as an instructed session (`js/session.js`), the creator (`js/ui/setup.js`), the save (`js/save.js`), the service worker and the icons.
+
+New: your Dom/me (`js/dom.js`), the day on your clock (`js/clock.js`), your implements and positions (`js/implements.js`), and the world that ties it together (`js/world.js`).
+
+The harness (`tools/simulate.js`) plays simulated users against Dommi for weeks: diligent, flaky, all-or-nothing, overwhelmed, a fibber, a drinker and one who's often ill. It checks, at every spanking, that:
+- nothing is given while red, impaired, ill or away, on tender or broken skin, within a day of a red, or twice in a day;
+- nothing is given past your range, or with an implement behind a gate you haven't agreed;
 - what's owed never builds up.
+
+## Milestones
+
+**The first slice** (built):
+- Setup: the 18+ gate; the creator (woman or man, pronouns, a suggested or chosen name, their look and style, what you call each other); the terms: your rules, what they may give you, and, opted into, bare or over underwear, your range, the later gates, the implements run-through and your positions; the traffic lights.
+- Home: your Dom/me and what they have to say, what's waiting for you, today's rules, and check in, focus, tell them, goodnight. Red and green from the top bar.
+- Caught as time passes, with the app open or not. Owning up, any time or at bedtime. Ill, drinking, away, red: each does what the ground rules say.
+- Being told, with yes, attitude, refusing or red. Lines, the corner, an extra focus block, an early night, and an instructed spanking: readiness, the warm-up, the count, your colour, yellow and what puts it right, red.
+- Calibration, each way agreed. Marks and cream. Aftercare that learns what helps, and "was that fair?" that learns the scale.
+- The serious talk; trust gates raised with your yes.
+- Your rules, terms, implements and positions from the menu. Backup and restore. Works offline, and installs to the home screen.
+
+**Next:**
+- Notifications through the web push relay, once hosting is decided.
+- The next day's tenderness check, to tune the marks model for each implement.
+- A first check of each implement before its first use each day.
+- Wording and pacing, from use.
 
 ## Open questions
 

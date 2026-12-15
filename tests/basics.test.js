@@ -37,7 +37,9 @@ test('implements: what is refused, and what calibration gives', () => {
   Impl.calibrate(p, 'bare', { sting: 3, thud: 4, weight: 'much' });
   assert.equal(Impl.ready(p, ['under', 'bare']), true);
   assert.equal(Impl.factor(p, 'bare', ['under', 'bare']), 2.4);
-  assert.equal(Impl.factor(p, 'under', ['under', 'bare']), 1.6);
+  // (reported against your hand over underwear, which is Subbi's 0.88 of your bare hand, the reference)
+  assert.ok(Math.abs(Impl.factor(p, 'under', ['under', 'bare']) - 1.6 * 0.88) < 1e-9);
+  assert.equal(Impl.factor(p, 'under', ['under']), 1.6);
   assert.equal(Impl.add(p), 0.5);
   assert.equal(Impl.tier(p), 1);
   assert.equal(Impl.name(p), 'Bramble');
